@@ -31,7 +31,7 @@ const ERROR_SOUNDS = [
 
 const amounts = [0.5, 1, 2, 5, 10, 20];
 
-export default function UserPage({ user, setUsers, products, setSelectedUser, creditLimits, showToast, setProducts }) {
+export default function UserPage({ user, setUsers, setSelectedUser, creditLimits, showToast, products = [], setProducts }) {
   const [editName, setEditName] = useState(user.username);
   const [editAvatar, setEditAvatar] = useState(user.avatarUrl || "");
   const [editTopUpSound, setEditTopUpSound] = useState(user.topUpSound || TOP_UP_SOUNDS[0].value);
@@ -284,21 +284,83 @@ export default function UserPage({ user, setUsers, products, setSelectedUser, cr
         ))}
       </Box>
       <Typography variant="subtitle1" sx={{ mb: 1 }}>
-        Products
+        Drinks
       </Typography>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-        {products.map((prod) => (
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2, justifyContent: 'center' }}>
+        {products.filter(p => p.category === 'drinks').map((prod) => (
           <Button
             key={prod.id}
-           variant="outlined"
+            variant="outlined"
             color="secondary"
-            sx={{ minWidth: 100, flex: "1 0 120px" }}
-           onClick={() => handleProduct(prod)}
-         >
-            {prod.name} ({prod.price.toFixed(2)}€)
+            sx={{
+              minWidth: 160,
+              minHeight: 160,
+              flex: "1 0 180px",
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              p: 2,
+              m: 1,
+              fontSize: 20,
+              fontWeight: 600,
+              borderRadius: 3,
+              boxShadow: 2,
+              backgroundColor: 'rgb(35,40,66)',
+              color: '#fff',
+              border: '2px solid #444',
+              '&:hover': {
+                backgroundColor: 'rgb(45,50,86)',
+                borderColor: '#6c7fd1',
+                color: '#fff',
+              }
+            }}
+            onClick={() => handleProduct(prod)}
+          >
+            <img src={prod.image} alt={prod.name} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
+            {prod.name} <br />
+            <span style={{ fontWeight: 400, fontSize: 18 }}>{prod.price.toFixed(2)}€</span>
           </Button>
         ))}
-     </Box>
+      </Box>
+      <Typography variant="subtitle1" sx={{ mb: 1, mt: 3 }}>
+        Snacks
+      </Typography>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2, justifyContent: 'center' }}>
+        {products.filter(p => p.category === 'snacks').map((prod) => (
+          <Button
+            key={prod.id}
+            variant="outlined"
+            color="secondary"
+            sx={{
+              minWidth: 160,
+              minHeight: 160,
+              flex: "1 0 180px",
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              p: 2,
+              m: 1,
+              fontSize: 20,
+              fontWeight: 600,
+              borderRadius: 3,
+              boxShadow: 2,
+              backgroundColor: 'rgb(35,40,66)',
+              color: '#fff',
+              border: '2px solid #444',
+              '&:hover': {
+                backgroundColor: 'rgb(45,50,86)',
+                borderColor: '#6c7fd1',
+                color: '#fff',
+              }
+            }}
+            onClick={() => handleProduct(prod)}
+          >
+            <img src={prod.image} alt={prod.name} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
+            {prod.name} <br />
+            <span style={{ fontWeight: 400, fontSize: 18 }}>{prod.price.toFixed(2)}€</span>
+          </Button>
+        ))}
+      </Box>
     </Box>
   );
 }
