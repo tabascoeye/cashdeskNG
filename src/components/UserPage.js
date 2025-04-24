@@ -29,7 +29,7 @@ const ERROR_SOUNDS = [
   "/audio/error/little-britain-usa-computer-sagt-nein-mp3cut.mp3"
 ];
 
-const amounts = [0.01, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20];
+const amounts = [0.5, 1, 2, 5, 10, 20];
 
 export default function UserPage({ user, setUsers, products, setSelectedUser, creditLimits, showToast, setProducts }) {
   const [editName, setEditName] = useState(user.username);
@@ -138,6 +138,11 @@ export default function UserPage({ user, setUsers, products, setSelectedUser, cr
   // Barcode scanner input logic
   const handleBarcodeInput = (e) => {
     if (e.key === "Enter" && barcode.length > 0) {
+      if (barcode.toLowerCase() === "back") {
+        setSelectedUser(null);
+        setBarcode("");
+        return;
+      }
       const prod = products.find((p) => p.ean === barcode);
       if (prod) {
         handleProduct(prod);
@@ -147,7 +152,7 @@ export default function UserPage({ user, setUsers, products, setSelectedUser, cr
         playSound();
         setBarcode("");
       }
-   } else if (/\d/.test(e.key)) {
+   } else if (/^[a-zA-Z0-9]$/.test(e.key)) {
       setBarcode((prev) => prev + e.key);
     } else if (e.key === "Backspace") {
       setBarcode((prev) => prev.slice(0, -1));
@@ -249,35 +254,35 @@ export default function UserPage({ user, setUsers, products, setSelectedUser, cr
       <Typography variant="subtitle1" sx={{ mb: 1 }}>
         Top up credit
       </Typography>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2, justifyContent: 'center' }}>
         {amounts.map((amt) => (
           <Button
             key={amt}
-           variant="contained"
+            variant="contained"
             color="success"
-            sx={{ minWidth: 64, flex: "1 0 64px" }}
-           onClick={() => updateCredit(amt)}
-         >
+            sx={{ minWidth: 110, minHeight: 56, fontSize: 24, fontWeight: 600, flex: "1 0 110px" }}
+            onClick={() => updateCredit(amt)}
+          >
             +{amt < 1 ? `${(amt * 100).toFixed(0)}¢` : `${amt}€`}
-         </Button>
+          </Button>
         ))}
-     </Box>
+      </Box>
       <Typography variant="subtitle1" sx={{ mb: 1 }}>
         Remove credit
       </Typography>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2, justifyContent: 'center' }}>
         {amounts.map((amt) => (
           <Button
             key={-amt}
-           variant="contained"
+            variant="contained"
             color="error"
-            sx={{ minWidth: 64, flex: "1 0 64px" }}
-           onClick={() => updateCredit(-amt)}
-         >
+            sx={{ minWidth: 110, minHeight: 56, fontSize: 24, fontWeight: 600, flex: "1 0 110px" }}
+            onClick={() => updateCredit(-amt)}
+          >
             -{amt < 1 ? `${(amt * 100).toFixed(0)}¢` : `${amt}€`}
-         </Button>
+          </Button>
         ))}
-     </Box>
+      </Box>
       <Typography variant="subtitle1" sx={{ mb: 1 }}>
         Products
       </Typography>

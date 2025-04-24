@@ -10,28 +10,27 @@ export default function UserGrid({ users, setSelectedUser }) {
         <Grid
           item
           key={user.id}
-          xs={6}
-          sm={4}
-          md={3}
-          lg={2}
-          xl={1}
+          xs={12} sm={6} md={4} lg={3} xl={2}
+          sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
         >
           <Button
             fullWidth
             variant="contained"
             sx={{
-              minHeight: 112,
-              height: 'auto',
+              minHeight: 224,
+              minWidth: 224,
+              width: 224,
+              height: 224,
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
               alignItems: "center",
               textTransform: "none",
-              fontWeight: 500,
-              fontSize: 18,
+              fontWeight: 600,
+              fontSize: 32,
               lineHeight: 1.2,
               whiteSpace: "normal",
-              p: 2,
+              p: 4,
               bgcolor: "rgb(50,70,90)",
               color: "#cdd6f4",
               boxShadow: 3,
@@ -41,25 +40,25 @@ export default function UserGrid({ users, setSelectedUser }) {
             }}
             onClick={() => setSelectedUser(user.id)}
           >
-            {user.avatarUrl && (
-              <Box sx={{ mb: 0.5 }}>
-                <img
-                  src={user.avatarUrl}
-                  alt="avatar"
-                  width={48}
-                  height={48}
-                  style={{
-                    display: 'block',
-                    margin: '0 auto',
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                    background: '#313244',
-                  }}
-                />
-              </Box>
-            )}
-            <Box sx={{ fontSize: 15 }}>{user.username}</Box>
-            <Box sx={{ fontSize: 14, color: user.credit < 0 ? "#f38ba8" : "#a6e3a1" }}>
+            <Box sx={{ mb: 1, height: 96, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+  {user.avatarUrl ? (
+    <img
+      src={user.avatarUrl}
+      alt="avatar"
+      width={96}
+      height={96}
+      style={{
+        display: 'block',
+        margin: '0 auto',
+        borderRadius: '50%',
+        objectFit: 'cover',
+        background: '#313244',
+      }}
+    />
+  ) : null}
+</Box>
+            <Box sx={{ fontSize: 28, fontWeight: 600 }}>{user.username}</Box>
+            <Box sx={{ fontSize: 24, color: user.credit < 0 ? "#f38ba8" : "#a6e3a1", fontWeight: 500 }}>
               {user.credit.toFixed(2)} €
             </Box>
           </Button>
