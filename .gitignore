@@ -1,0 +1,34 @@
+# Node.js dependencies and build output
+node_modules/
+
+# Build output
+build/
+dist/
+
+# Local env files
+.env
+.env.*
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDE/editor folders
+.idea/
+.vscode/
+
+# Test and coverage output
+coverage/
+
+# Misc
+*.local
+*.cache
+
+# Optional: lock files (uncomment if you want to ignore them)
+# package-lock.json
+# yarn.lock
