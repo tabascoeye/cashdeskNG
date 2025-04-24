@@ -5,7 +5,14 @@ import Box from "@mui/material/Box";
 
 export default function UserGrid({ users, setSelectedUser }) {
   return (
-    <Grid container spacing={1}>
+    <Box sx={{ mx: { xs: 1, sm: 2, md: 5, lg: 8 }, my: 2 }}>
+      <Grid
+        container
+        spacing={{ xs: 2, sm: 3, md: 4 }}
+        justifyContent="center"
+        alignItems="center"
+        wrap="wrap"
+      >
       {users.map((user) => (
         <Grid
           item
@@ -64,6 +71,7 @@ export default function UserGrid({ users, setSelectedUser }) {
           </Button>
         </Grid>
       ))}
-    </Grid>
+      </Grid>
+    </Box>
   );
 }

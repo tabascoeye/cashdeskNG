@@ -28,8 +28,31 @@ export const initialUsers = [
 ];
 
 export const initialProducts = [
-  { id: 1, name: "Coffee", price: 1.5, ean: "4006381333931" },
-  { id: 2, name: "Tea", price: 1.0, ean: "978020137962" },
-  { id: 3, name: "Snack", price: 2.0, ean: "5012345678900" },
-  { id: 4, name: "Soda", price: 1.2, ean: "2001234567891" },
+  // Drinks
+  { id: 1, name: "Coffee", price: 1.5, ean: "4006381333931", category: "drinks", image: "/images/paulaner_spezi.png" },
+  { id: 2, name: "Tea", price: 1.0, ean: "978020137962", category: "drinks", image: "/images/oetea_hell.png" },
+  { id: 3, name: "Club Mate", price: 2.0, ean: "4012345678901", category: "drinks", image: "/images/club_mate.png" },
+  { id: 4, name: "Premium Cola", price: 2.0, ean: "4012345678902", category: "drinks", image: "/images/premium_cola.png" },
+  { id: 5, name: "Braumeister Limo", price: 1.5, ean: "4012345678903", category: "drinks", image: "/images/braumeister_limo.png" },
+  { id: 6, name: "Flora Power Mate", price: 2.2, ean: "4012345678904", category: "drinks", image: "/images/flora_power_mate.png" },
+  { id: 7, name: "Glorietta ACE", price: 1.8, ean: "4012345678905", category: "drinks", image: "/images/glorietta-ace.png" },
+  { id: 8, name: "Glorietta Apfelkirsch", price: 1.8, ean: "4012345678906", category: "drinks", image: "/images/glorietta-apfelkirsch.png" },
+  { id: 9, name: "Glorietta Colamix", price: 1.8, ean: "4012345678907", category: "drinks", image: "/images/glorietta-colamix.png" },
+  { id: 10, name: "Glorietta Iso", price: 1.8, ean: "4012345678908", category: "drinks", image: "/images/glorietta-iso.png" },
+  { id: 11, name: "Glorietta Zitrone", price: 1.8, ean: "4012345678909", category: "drinks", image: "/images/glorietta-zitrone.png" },
+  { id: 12, name: "Kurpfalz Colamix", price: 1.7, ean: "4012345678910", category: "drinks", image: "/images/kurpfalz-colamix.png" },
+  { id: 13, name: "Odenwald Wasser", price: 1.0, ean: "4012345678911", category: "drinks", image: "/images/Odenwald_wasser.png" },
+  { id: 14, name: "Oettinger Malz", price: 1.2, ean: "4012345678912", category: "drinks", image: "/images/oettinger_malz.png" },
+  { id: 15, name: "OeTea Dunkel", price: 1.3, ean: "4012345678913", category: "drinks", image: "/images/oetea_dunkel.png" },
+  { id: 16, name: "Pfalzstoff", price: 1.5, ean: "4012345678914", category: "drinks", image: "/images/pfalzstoff.png" },
+  { id: 17, name: "Saft", price: 1.0, ean: "4012345678915", category: "drinks", image: "/images/saft.png" },
+  { id: 18, name: "Stenger Apfelschorle", price: 1.4, ean: "4012345678916", category: "drinks", image: "/images/stenger_apfelschorle.png" },
+
+  // Snacks
+  { id: 101, name: "Chips", price: 2.5, ean: "5012345678900", category: "snacks", image: "" },
+  { id: 102, name: "Chocolate Bar", price: 1.2, ean: "5012345678901", category: "snacks", image: "" },
+  { id: 103, name: "Granola Bar", price: 1.5, ean: "5012345678902", category: "snacks", image: "" },
+  { id: 104, name: "Pretzels", price: 1.0, ean: "5012345678903", category: "snacks", image: "" },
+  { id: 105, name: "Cookies", price: 1.8, ean: "5012345678904", category: "snacks", image: "" },
+  { id: 106, name: "Candy", price: 1.0, ean: "5012345678905", category: "snacks", image: "" }
 ];

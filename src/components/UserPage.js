@@ -149,7 +149,13 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
         setBarcode("");
       } else {
         showToast("No product with this EAN code", "warning");
-        playSound();
+        // Play random error sound
+        const errSound = ERROR_SOUNDS[Math.floor(Math.random() * ERROR_SOUNDS.length)];
+        if (audioRef.current) {
+          audioRef.current.src = errSound;
+          audioRef.current.currentTime = 0;
+          audioRef.current.play();
+        }
         setBarcode("");
       }
    } else if (/^[a-zA-Z0-9]$/.test(e.key)) {

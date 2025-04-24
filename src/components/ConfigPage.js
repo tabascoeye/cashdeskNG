@@ -7,22 +7,45 @@ import IconButton from "@mui/material/IconButton";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 export default function ConfigPage({ products, setProducts, onBack }) {
-  const [newProduct, setNewProduct] = useState({ name: "", price: "", ean: "" });
+  const emptyProduct = { name: "", price: "", ean: "", category: "drinks", image: "" };
+  const [newProduct, setNewProduct] = useState(emptyProduct);
   const [sortBy, setSortBy] = useState('name');
   const [sortDir, setSortDir] = useState('asc');
+  const [editingId, setEditingId] = useState(null);
 
-  const handleAdd = () => {
+  const handleAddOrEdit = () => {
     if (!newProduct.name || !newProduct.price || !newProduct.ean) return;
-    setProducts((prev) => [
-      ...prev,
-      { ...newProduct, id: Date.now(), price: parseFloat(newProduct.price) },
-    ]);
-    setNewProduct({ name: "", price: "", ean: "" });
+    if (editingId) {
+      setProducts((prev) => prev.map(p => p.id === editingId ? { ...newProduct, id: editingId, price: parseFloat(newProduct.price) } : p));
+    } else {
+      setProducts((prev) => [
+        ...prev,
+        { ...newProduct, id: Date.now(), price: parseFloat(newProduct.price) },
+      ]);
+    }
+    setNewProduct(emptyProduct);
+    setEditingId(null);
   };
 
   const handleRemove = (id) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
+    if (editingId === id) {
+      setNewProduct(emptyProduct);
+      setEditingId(null);
+    }
   };
+
+  const handleRowClick = (prod) => {
+    setNewProduct({
+      name: prod.name,
+      price: prod.price,
+      ean: prod.ean,
+      category: prod.category || 'drinks',
+      image: prod.image || ''
+    });
+    setEditingId(prod.id);
+  };
+
 
   return (
     <Box sx={{ p: 2 }}>
@@ -33,7 +56,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
         Product Configuration
       </Typography>
       <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-        <Box sx={{ display: "flex", gap: 2, flexWrap: 'wrap', bgcolor: 'background.paper', p: 2, borderRadius: 2, boxShadow: 2 }}>
+        <Box sx={{ display: "flex", gap: 3, flexWrap: 'wrap', bgcolor: 'background.paper', p: 3, borderRadius: 2, boxShadow: 2, mb: 4 }}>
           <TextField
             label="Product Name"
             value={newProduct.name}
@@ -53,13 +76,32 @@ export default function ConfigPage({ products, setProducts, onBack }) {
             onChange={(e) => setNewProduct({ ...newProduct, ean: e.target.value })}
             sx={{ minWidth: 180 }}
           />
-          <Button variant="contained" onClick={handleAdd} sx={{ height: 56 }}>
-            Add
+          <TextField
+            select
+            label="Category"
+            value={newProduct.category}
+            onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
+            sx={{ width: 140 }}
+            SelectProps={{ native: true }}
+          >
+            <option value="drinks">Drinks</option>
+            <option value="snacks">Snacks</option>
+          </TextField>
+          <TextField
+            label="Image URL"
+            value={newProduct.image}
+            onChange={(e) => setNewProduct({ ...newProduct, image: e.target.value })}
+            sx={{ minWidth: 220 }}
+            placeholder="/images/example.png or https://..."
+          />
+          <Button variant="contained" onClick={handleAddOrEdit} sx={{ height: 56, minWidth: 100, fontWeight: 600 }}>
+            {editingId ? 'Edit' : 'Add'}
           </Button>
         </Box>
       </Box>
-      <Box sx={{ borderRadius: 2, bgcolor: 'background.paper', p: 2, boxShadow: 2, maxWidth: 600, mx: 'auto' }}>
-        <Box sx={{ display: 'flex', fontWeight: 700, color: 'text.secondary', mb: 1, pb: 1, borderBottom: '1px solid #313244', userSelect: 'none' }}>
+      <Box sx={{ borderRadius: 2, bgcolor: 'background.paper', p: 3, boxShadow: 2, maxWidth: 720, mx: 'auto' }}>
+        <Box sx={{ display: 'flex', fontWeight: 700, color: 'text.secondary', mb: 2, pb: 2, borderBottom: '1px solid #313244', userSelect: 'none', gap: 3, minHeight: 48 }}>
+          <Box sx={{ width: 48, textAlign: 'center' }}>Image</Box>
           <Box
             sx={{ flex: 2, cursor: 'pointer', display: 'flex', alignItems: 'center' }}
             onClick={() => setSortBy('name') || setSortDir(sortBy === 'name' && sortDir === 'asc' ? 'desc' : 'asc')}
@@ -78,6 +120,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           >
             EAN {sortBy === 'ean' && (sortDir === 'asc' ? '▲' : '▼')}
           </Box>
+          <Box sx={{ width: 90, textAlign: 'center' }}>Category</Box>
           <Box sx={{ width: 40 }}></Box>
         </Box>
         {products.slice().sort((a, b) => {
@@ -93,10 +136,14 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           if (valA > valB) return sortDir === 'asc' ? 1 : -1;
           return 0;
         }).map((prod) => (
-          <Box key={prod.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1, borderBottom: '1px solid #232634', '&:last-child': { borderBottom: 'none' } }}>
+          <Box key={prod.id} sx={{ display: 'flex', alignItems: 'center', gap: 3, py: 2, borderBottom: '1px solid #232634', '&:last-child': { borderBottom: 'none' }, minHeight: 56, cursor: 'pointer', background: editingId === prod.id ? 'rgba(100, 150, 255, 0.06)' : 'none', transition: 'background 0.2s' }} onClick={() => handleRowClick(prod)}>
+            <Box sx={{ width: 48, textAlign: 'center' }}>
+              {prod.image ? <img src={prod.image} alt={prod.name} style={{ width: 32, height: 32, objectFit: 'contain', borderRadius: 6 }} /> : null}
+            </Box>
             <Box sx={{ flex: 2 }}>{prod.name}</Box>
-            <Box sx={{ flex: 1, textAlign: 'right' }}>{prod.price.toFixed(2)}</Box>
+            <Box sx={{ flex: 1, textAlign: 'right' }}>{prod.price?.toFixed(2)}</Box>
             <Box sx={{ flex: 2, textAlign: 'center', fontFamily: 'monospace', letterSpacing: 1 }}>{prod.ean}</Box>
+            <Box sx={{ width: 90, textAlign: 'center' }}>{prod.category}</Box>
             <Box sx={{ width: 40, textAlign: 'center' }}>
               <IconButton onClick={() => handleRemove(prod.id)} color="error" size="small" title="Delete">
                 <DeleteIcon fontSize="small" />
