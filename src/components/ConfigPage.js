@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Button from "@mui/material/Button";
-import TextField from "@mui/material/TextField";
 import IconButton from "@mui/material/IconButton";
+import { ArrowLeft, Pencil, CirclePlus } from 'lucide-react';
+import TextField from "@mui/material/TextField";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 export default function ConfigPage({ products, setProducts, onBack }) {
@@ -47,16 +47,31 @@ export default function ConfigPage({ products, setProducts, onBack }) {
   };
 
 
+  // Helper to check if form is not empty
+  const isFormNotEmpty = () => {
+    return Object.values(newProduct).some(val => val !== '' && val !== undefined);
+  };
+
+  // Handler to reset form if currently editing or form not empty
+  const handleOuterClick = () => {
+    if (editingId !== null || isFormNotEmpty()) {
+      setNewProduct(emptyProduct);
+      setEditingId(null);
+    }
+  };
+
   return (
-    <Box sx={{ p: 2 }}>
-      <Button variant="outlined" onClick={onBack} sx={{ mb: 2 }}>
-        Back
-      </Button>
-      <Typography variant="h6" sx={{ mb: 2 }}>
-        Product Configuration
-      </Typography>
+    <Box sx={{ p: 2 }} onClick={handleOuterClick}>
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+        <IconButton onClick={onBack} sx={{ mr: 1 }}>
+          <ArrowLeft size={24} />
+        </IconButton>
+        <Typography variant="h6" sx={{ fontWeight: 700, color: 'primary.main' }}>
+          Product Configuration
+        </Typography>
+      </Box>
       <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-        <Box sx={{ display: "flex", gap: 3, flexWrap: 'wrap', bgcolor: 'background.paper', p: 3, borderRadius: 2, boxShadow: 2, mb: 4 }}>
+        <Box sx={{ display: "flex", gap: 3, flexWrap: 'wrap', bgcolor: 'background.paper', p: 3, borderRadius: 2, boxShadow: 2, mb: 4 }} onClick={e => e.stopPropagation()}>
           <TextField
             label="Product Name"
             value={newProduct.name}
@@ -94,12 +109,12 @@ export default function ConfigPage({ products, setProducts, onBack }) {
             sx={{ minWidth: 220 }}
             placeholder="/images/example.png or https://..."
           />
-          <Button variant="contained" onClick={handleAddOrEdit} sx={{ height: 56, minWidth: 100, fontWeight: 600 }}>
-            {editingId ? 'Edit' : 'Add'}
-          </Button>
+          <IconButton variant="contained" onClick={handleAddOrEdit} sx={{ height: 56, minWidth: 100, fontWeight: 600 }}>
+            {editingId ? <Pencil /> : <CirclePlus />}
+          </IconButton>
         </Box>
       </Box>
-      <Box sx={{ borderRadius: 2, bgcolor: 'background.paper', p: 3, boxShadow: 2, maxWidth: 720, mx: 'auto' }}>
+      <Box sx={{ borderRadius: 2, bgcolor: 'background.paper', p: 3, boxShadow: 2, maxWidth: 720, mx: 'auto' }} onClick={e => e.stopPropagation()}>
         <Box sx={{ display: 'flex', fontWeight: 700, color: 'text.secondary', mb: 2, pb: 2, borderBottom: '1px solid #313244', userSelect: 'none', gap: 3, minHeight: 48 }}>
           <Box sx={{ width: 48, textAlign: 'center' }}>Image</Box>
           <Box
@@ -146,7 +161,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
             <Box sx={{ width: 90, textAlign: 'center' }}>{prod.category}</Box>
             <Box sx={{ width: 40, textAlign: 'center' }}>
               <IconButton onClick={() => handleRemove(prod.id)} color="error" size="small" title="Delete">
-                <DeleteIcon fontSize="small" />
+                <DeleteIcon />
               </IconButton>
             </Box>
           </Box>
