@@ -5,6 +5,7 @@ import IconButton from "@mui/material/IconButton";
 import { ArrowLeft, Pencil, CirclePlus } from 'lucide-react';
 import TextField from "@mui/material/TextField";
 import DeleteIcon from "@mui/icons-material/Delete";
+import Divider from "@mui/material/Divider";
 
 export default function ConfigPage({ products, setProducts, onBack }) {
   const emptyProduct = { name: "", price: "", ean: "", category: "drinks", image: "" };
@@ -70,6 +71,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           Product Configuration
         </Typography>
       </Box>
+      <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
       <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
         <Box sx={{ display: "flex", gap: 3, flexWrap: 'wrap', bgcolor: 'background.paper', p: 3, borderRadius: 2, boxShadow: 2, mb: 4 }} onClick={e => e.stopPropagation()}>
           <TextField
@@ -114,9 +116,10 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           </IconButton>
         </Box>
       </Box>
+      <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
       <Box sx={{ borderRadius: 2, bgcolor: 'background.paper', p: 3, boxShadow: 2, maxWidth: 720, mx: 'auto' }} onClick={e => e.stopPropagation()}>
         <Box sx={{ display: 'flex', fontWeight: 700, color: 'text.secondary', mb: 2, pb: 2, borderBottom: '1px solid #313244', userSelect: 'none', gap: 3, minHeight: 48 }}>
-          <Box sx={{ width: 48, textAlign: 'center' }}>Image</Box>
+          <Box sx={{ width: 48, textAlign: 'center', display: 'flex', alignItems: 'center', height: 48 }}>Image</Box>
           <Box
             sx={{ flex: 2, cursor: 'pointer', display: 'flex', alignItems: 'center' }}
             onClick={() => setSortBy('name') || setSortDir(sortBy === 'name' && sortDir === 'asc' ? 'desc' : 'asc')}
@@ -124,7 +127,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
             Name {sortBy === 'name' && (sortDir === 'asc' ? '▲' : '▼')}
           </Box>
           <Box
-            sx={{ flex: 1, textAlign: 'right', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}
+            sx={{ flex: 1, minWidth: 110, textAlign: 'right', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}
             onClick={() => setSortBy('price') || setSortDir(sortBy === 'price' && sortDir === 'asc' ? 'desc' : 'asc')}
           >
             Price (€) {sortBy === 'price' && (sortDir === 'asc' ? '▲' : '▼')}
@@ -135,7 +138,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           >
             EAN {sortBy === 'ean' && (sortDir === 'asc' ? '▲' : '▼')}
           </Box>
-          <Box sx={{ width: 90, textAlign: 'center' }}>Category</Box>
+          <Box sx={{ width: 90, textAlign: 'center', display: 'flex', alignItems: 'center', height: 48 }}>Category</Box>
           <Box sx={{ width: 40 }}></Box>
         </Box>
         {products.slice().sort((a, b) => {
@@ -167,6 +170,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           </Box>
         ))}
       </Box>
+      <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
     </Box>
   );
 }
