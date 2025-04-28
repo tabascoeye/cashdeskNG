@@ -3,8 +3,9 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { ArrowLeft, Pencil } from 'lucide-react';
 import TextField from "@mui/material/TextField";
+import Divider from "@mui/material/Divider";
 
 const TOP_UP_SOUNDS = [
   { label: "139-item-catch.mp3", value: "/audio/top-up/139-item-catch.mp3" },
@@ -32,6 +33,7 @@ const ERROR_SOUNDS = [
 const amounts = [0.5, 1, 2, 5, 10, 20];
 
 export default function UserPage({ user, setUsers, setSelectedUser, creditLimits, showToast, products = [], setProducts }) {
+  const [editingFields, setEditingFields] = useState(false);
   const [editName, setEditName] = useState(user.username);
   const [editAvatar, setEditAvatar] = useState(user.avatarUrl || "");
   const [editTopUpSound, setEditTopUpSound] = useState(user.topUpSound || TOP_UP_SOUNDS[0].value);
@@ -179,22 +181,22 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
        aria-label="barcode-input"
       />
       <IconButton onClick={() => setSelectedUser(null)}>
-        <ArrowBackIcon />
-      </IconButton>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-        <TextField
-          label="Username"
-          value={editName}
+        <ArrowLeft />
+        </IconButton>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
+            <TextField
+              label="Username"
+              value={editName}
          onChange={(e) => setEditName(e.target.value)}
          onBlur={handleSaveName}
          onKeyDown={(e) => {
             if (e.key === "Enter") handleSaveName();
           }}
          sx={{ width: 180 }}
-       />
-        <TextField
+            />
+            <TextField
           label="Avatar PNG URL"
-          value={editAvatar}
+              value={editAvatar}
          onChange={(e) => setEditAvatar(e.target.value)}
          onBlur={handleSaveAvatar}
          onKeyDown={(e) => {
@@ -203,10 +205,10 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
          sx={{ width: 220 }}
          placeholder="https://.../avatar.png"
         />
-        <TextField
-          select
+            <TextField
+              select
           label="Top-up Sound"
-          value={editTopUpSound}
+              value={editTopUpSound}
          onChange={e => {
             setEditTopUpSound(e.target.value);
             handleSaveTopUpSound(e.target.value);
@@ -219,16 +221,16 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
            }, 100);
           }}
          sx={{ width: 220 }}
-         SelectProps={{ native: true }}
-       >
+              SelectProps={{ native: true }}
+            >
           {TOP_UP_SOUNDS.map(opt => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-       </TextField>
-        <TextField
-          select
+              ))}
+            </TextField>
+            <TextField
+              select
           label="Remove Sound"
-          value={editRemoveSound}
+              value={editRemoveSound}
          onChange={e => {
             setEditRemoveSound(e.target.value);
             handleSaveRemoveSound(e.target.value);
@@ -241,12 +243,12 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
            }, 100);
           }}
          sx={{ width: 220 }}
-         SelectProps={{ native: true }}
-       >
+              SelectProps={{ native: true }}
+            >
           {REMOVE_SOUNDS.map(opt => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-       </TextField>
+              ))}
+            </TextField>
         <Typography
           variant="h5"
           sx={{
@@ -256,10 +258,8 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
        >
           {user.credit.toFixed(2)} €
         </Typography>
-      </Box>
-      <Typography variant="subtitle1" sx={{ mb: 1 }}>
-        Top up credit
-      </Typography>
+          </Box>
+      <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2, justifyContent: 'center' }}>
         {amounts.map((amt) => (
           <Button
@@ -273,9 +273,6 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
           </Button>
         ))}
       </Box>
-      <Typography variant="subtitle1" sx={{ mb: 1 }}>
-        Remove credit
-      </Typography>
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2, justifyContent: 'center' }}>
         {amounts.map((amt) => (
           <Button
@@ -289,6 +286,7 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
           </Button>
         ))}
       </Box>
+      <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
       <Typography variant="subtitle1" sx={{ mb: 1 }}>
         Drinks
       </Typography>
@@ -328,6 +326,7 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
           </Button>
         ))}
       </Box>
+      <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
       <Typography variant="subtitle1" sx={{ mb: 1, mt: 3 }}>
         Snacks
       </Typography>
