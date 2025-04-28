@@ -2,11 +2,54 @@ import React from "react";
 import Grid from "@mui/material/Grid";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
+import theme from "../theme";
+
+import { useRef, useEffect, useState } from "react";
 
 export default function UserGrid({ users, setSelectedUser }) {
+  const barcodeInputRef = useRef(null);
+  const [barcode, setBarcode] = useState("");
+
+  useEffect(() => {
+    // Focus the hidden input on mount
+    if (barcodeInputRef.current) {
+      barcodeInputRef.current.focus();
+    }
+  }, []);
+
+  const handleBarcodeInput = (e) => {
+    if (e.key === "Enter" && barcode.length > 0) {
+      // Check for delta and username match
+      if (barcode.startsWith("∆")) {
+        const username = barcode.slice(1);
+        const user = users.find(u => u.username === username);
+        if (user) {
+          setSelectedUser(user.id);
+          setBarcode("");
+          return;
+        }
+      }
+      setBarcode(""); // Reset if not matched
+    } else if (/^[a-zA-Z0-9]$/.test(e.key)) {
+      setBarcode((prev) => prev + e.key);
+    } else if (e.key === "Backspace") {
+      setBarcode((prev) => prev.slice(0, -1));
+    }
+  };
+
   return (
-    <Box sx={{ mx: { xs: 1, sm: 2, md: 5, lg: 8 }, my: 2 }}>
-      <Grid
+    <>
+      <input
+        ref={barcodeInputRef}
+        style={{ position: "absolute", opacity: 0, pointerEvents: "none" }}
+        tabIndex={-1}
+        value={barcode}
+        onKeyDown={handleBarcodeInput}
+        onChange={() => {}}
+        aria-label="barcode-input"
+      />
+      <Box sx={{ mx: { xs: 1, sm: 2, md: 5, lg: 8 }, my: 2 }}>
+        <Grid
         container
         spacing={{ xs: 2, sm: 3, md: 4 }}
         justifyContent="center"
@@ -38,12 +81,12 @@ export default function UserGrid({ users, setSelectedUser }) {
               lineHeight: 1.2,
               whiteSpace: "normal",
               p: 4,
-              bgcolor: "rgb(50,70,90)",
-              color: "#cdd6f4",
-              boxShadow: 3,
-              borderRadius: 3,
+              bgcolor: theme.button.primaryBg,
+              color: theme.button.primaryText,
+              boxShadow: theme.button.primaryShadow,
+              borderRadius: theme.button.primaryRadius,
               overflow: 'hidden',
-              '&:hover': { bgcolor: "rgb(40,60,80)" },
+              '&:hover': { bgcolor: theme.button.primaryHoverBg },
             }}
             onClick={() => setSelectedUser(user.id)}
           >
@@ -59,13 +102,13 @@ export default function UserGrid({ users, setSelectedUser }) {
         margin: '0 auto',
         borderRadius: '50%',
         objectFit: 'cover',
-        background: '#313244',
+        background: theme.border,
       }}
     />
   ) : null}
 </Box>
             <Box sx={{ fontSize: 28, fontWeight: 600 }}>{user.username}</Box>
-            <Box sx={{ fontSize: 24, color: user.credit < 0 ? "#f38ba8" : "#a6e3a1", fontWeight: 500 }}>
+            <Box sx={{ fontSize: 24, color: user.credit < 0 ? theme.userCreditNegative : theme.userCreditPositive, fontWeight: 500 }}>
               {user.credit.toFixed(2)} €
             </Box>
           </Button>
@@ -73,5 +116,6 @@ export default function UserGrid({ users, setSelectedUser }) {
       ))}
       </Grid>
     </Box>
+    </>
   );
 }

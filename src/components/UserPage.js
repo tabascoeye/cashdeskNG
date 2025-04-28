@@ -6,6 +6,7 @@ import IconButton from "@mui/material/IconButton";
 import { ArrowLeft, Pencil } from 'lucide-react';
 import TextField from "@mui/material/TextField";
 import Divider from "@mui/material/Divider";
+import theme from "../theme";
 
 const TOP_UP_SOUNDS = [
   { label: "139-item-catch.mp3", value: "/audio/top-up/139-item-catch.mp3" },
@@ -139,13 +140,15 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
 
   // Barcode scanner input logic
   const handleBarcodeInput = (e) => {
-    if (e.key === "Enter" && barcode.length > 0) {
-      if (barcode.toLowerCase() === "back") {
+    // Remove leading delta (∆) if present for all checks
+    const normalizedBarcode = barcode.startsWith('∆') ? barcode.slice(1) : barcode;
+    if (e.key === "Enter" && normalizedBarcode.length > 0) {
+      if (normalizedBarcode.toLowerCase() === "back") {
         setSelectedUser(null);
         setBarcode("");
         return;
       }
-      const prod = products.find((p) => p.ean === barcode);
+      const prod = products.find((p) => p.ean === normalizedBarcode);
       if (prod) {
         handleProduct(prod);
         setBarcode("");
@@ -166,7 +169,6 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
       setBarcode((prev) => prev.slice(0, -1));
     }
  };
-
 
   return (
     <Box sx={{ p: 2 }}>
@@ -252,7 +254,7 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
         <Typography
           variant="h5"
           sx={{
-            color: user.credit < 0 ? "#f38ba8" : "#a6e3a1",
+            color: user.credit < 0 ? theme.userCreditNegative : theme.userCreditPositive,
             fontWeight: 700,
           }}
        >
@@ -307,15 +309,16 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
               m: 1,
               fontSize: 20,
               fontWeight: 600,
-              borderRadius: 3,
-              boxShadow: 2,
-              backgroundColor: 'rgb(35,40,66)',
-              color: '#fff',
-              border: '2px solid #444',
+              borderRadius: theme.button.outlinedRadius,
+              boxShadow: theme.button.outlinedShadow,
+              backgroundColor: theme.button.outlinedBg,
+              color: theme.button.outlinedText,
+              border: theme.button.outlinedBorder,
               '&:hover': {
-                backgroundColor: 'rgb(45,50,86)',
-                borderColor: '#6c7fd1',
-                color: '#fff',
+                backgroundColor: theme.button.outlinedHoverBg,
+                border: theme.button.outlinedHoverBorder === 'none' ? 'none' : undefined,
+borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button.outlinedHoverBorder,
+                color: theme.button.outlinedText,
               }
             }}
             onClick={() => handleProduct(prod)}
@@ -347,15 +350,16 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
               m: 1,
               fontSize: 20,
               fontWeight: 600,
-              borderRadius: 3,
-              boxShadow: 2,
-              backgroundColor: 'rgb(35,40,66)',
-              color: '#fff',
-              border: '2px solid #444',
+              borderRadius: theme.button.outlinedRadius,
+              boxShadow: theme.button.outlinedShadow,
+              backgroundColor: theme.button.outlinedBg,
+              color: theme.button.outlinedText,
+              border: theme.button.outlinedBorder,
               '&:hover': {
-                backgroundColor: 'rgb(45,50,86)',
-                borderColor: '#6c7fd1',
-                color: '#fff',
+                backgroundColor: theme.button.outlinedHoverBg,
+                border: theme.button.outlinedHoverBorder === 'none' ? 'none' : undefined,
+borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button.outlinedHoverBorder,
+                color: theme.button.outlinedText,
               }
             }}
             onClick={() => handleProduct(prod)}
