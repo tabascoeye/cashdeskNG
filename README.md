@@ -1,4 +1,4 @@
-# Community Space Cashdesk SPA
+# RaumZeitLabor CashdeskNG
 
 A modern, dark-themed, single-page web app for managing user credits and purchases in a community space. Built with React and Material-UI (MUI), featuring:
 
@@ -26,4 +26,4 @@ A modern, dark-themed, single-page web app for managing user credits and purchas
 
 ---
 
-Made for community spaces and makerspaces.
+Made for RaumZeitLabor.

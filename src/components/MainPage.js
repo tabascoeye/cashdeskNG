@@ -36,6 +36,7 @@ export default function MainPage({ users, setUsers, setSelectedUser, creditLimit
           username,
           credit: 0,
           lastActivity: Date.now(),
+          avatarUrl: `https://api.dicebear.com/7.x/bottts/png?seed=${encodeURIComponent(username)}`,
         },
       ]);
     }

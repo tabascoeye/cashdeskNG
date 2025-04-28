@@ -8,28 +8,7 @@ import TextField from "@mui/material/TextField";
 import Divider from "@mui/material/Divider";
 import theme from "../theme";
 
-const TOP_UP_SOUNDS = [
-  { label: "139-item-catch.mp3", value: "/audio/top-up/139-item-catch.mp3" },
-  { label: "mario-1up_eSTTTOB.mp3", value: "/audio/top-up/mario-1up_eSTTTOB.mp3" },
-];
-const REMOVE_SOUNDS = [
-  { label: "and-its-gone.mp3", value: "/audio/remove/and-its-gone.mp3" },
-  { label: "dry-fart.mp3", value: "/audio/remove/dry-fart.mp3" },
-  { label: "erro.mp3", value: "/audio/remove/erro.mp3" },
-  { label: "ka-ching.mp3", value: "/audio/remove/ka-ching.mp3" },
-  { label: "meow.mp3", value: "/audio/remove/meow.mp3" },
-  { label: "michael-jackson-hee-hee.mp3", value: "/audio/remove/michael-jackson-hee-hee.mp3" },
-  { label: "nokia-ringtone-1994-youtubemp3free.mp3", value: "/audio/remove/nokia-ringtone-1994-youtubemp3free.mp3" },
-  { label: "nom-nom-nom_gPJiWn4.mp3", value: "/audio/remove/nom-nom-nom_gPJiWn4.mp3" },
-  { label: "t-mobile-sound-logo.mp3", value: "/audio/remove/t-mobile-sound-logo.mp3" },
-  { label: "yoshi-tongue.mp3", value: "/audio/remove/yoshi-tongue.mp3" },
-];
-const ERROR_SOUNDS = [
-  "/audio/error/erro.mp3",
-  "/audio/error/ich_hab_ganis_gemakt.mp3",
-  "/audio/error/kann-es-sein-das-du-dumm-bist-oder-so-was.mp3",
-  "/audio/error/little-britain-usa-computer-sagt-nein-mp3cut.mp3"
-];
+import { TOP_UP_SOUNDS, REMOVE_SOUNDS, ERROR_SOUNDS } from "../sounds";
 
 const amounts = [0.5, 1, 2, 5, 10, 20];
 
