@@ -5,6 +5,7 @@ import Box from "@mui/material/Box";
 import MainPage from "./components/MainPage";
 import UserPage from "./components/UserPage";
 import ConfigPage from "./components/ConfigPage";
+import StatsPage from "./components/StatsPage";
 import Toast from "./components/Toast";
 import { initialUsers, initialProducts, CREDIT_LIMITS } from "./data";
 
@@ -29,6 +30,7 @@ export default function App() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [creditLimits] = useState(CREDIT_LIMITS);
   const [showConfig, setShowConfig] = useState(false);
+  const [showStats, setShowStats] = useState(false);
   const [toast, setToast] = useState({ open: false, message: "", severity: "info" });
 
   const showToast = (message, severity = "info") => {
@@ -44,6 +46,13 @@ export default function App() {
             products={products}
             setProducts={setProducts}
             onBack={() => setShowConfig(false)}
+          />
+        ) : showStats ? (
+          <StatsPage
+            users={users}
+            products={products}
+            creditLimits={creditLimits}
+            onBack={() => setShowStats(false)}
           />
         ) : selectedUser ? (
           <UserPage
@@ -62,6 +71,7 @@ export default function App() {
             setSelectedUser={setSelectedUser}
             creditLimits={creditLimits}
             onConfig={() => setShowConfig(true)}
+            onStats={() => setShowStats(true)}
           />
         )}
         <Toast open={toast.open} message={toast.message} severity={toast.severity} onClose={() => setToast({ ...toast, open: false })} />

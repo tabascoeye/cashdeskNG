@@ -163,7 +163,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
             <Box sx={{ flex: 2, textAlign: 'center', fontFamily: 'monospace', letterSpacing: 1 }}>{prod.ean}</Box>
             <Box sx={{ width: 90, textAlign: 'center' }}>{prod.category}</Box>
             <Box sx={{ width: 40, textAlign: 'center' }}>
-              <IconButton onClick={() => handleRemove(prod.id)} color="error" size="small" title="Delete">
+              <IconButton onClick={e => { e.stopPropagation(); handleRemove(prod.id); }} color="error" size="small" title="Delete">
                 <DeleteIcon />
               </IconButton>
             </Box>

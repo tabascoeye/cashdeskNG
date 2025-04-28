@@ -1,7 +1,7 @@
 import React from "react";
 import TextField from "@mui/material/TextField";
 import InputAdornment from "@mui/material/InputAdornment";
-import SearchIcon from "@mui/icons-material/Search";
+import {Search} from 'lucide-react';
 
 export default function SearchBar({ value, setValue }) {
   return (
@@ -15,7 +15,7 @@ export default function SearchBar({ value, setValue }) {
       InputProps={{
         startAdornment: (
           <InputAdornment position="start">
-            <SearchIcon sx={{ color: "text.secondary" }} />
+            <Search sx={{ color: "text.secondary" }} />
           </InputAdornment>
         ),
       }}

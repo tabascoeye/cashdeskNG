@@ -3,14 +3,12 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Fab from "@mui/material/Fab";
 import IconButton from "@mui/material/IconButton";
-import SettingsIcon from "@mui/icons-material/Settings";
 import AddIcon from "@mui/icons-material/Add";
-import SearchBar from "./SearchBar";
 import UserGrid from "./UserGrid";
 import TopBar from "./TopBar";
 import { initialProducts } from "../data";
 
-export default function MainPage({ users, setUsers, setSelectedUser, creditLimits, onConfig }) {
+export default function MainPage({ users, setUsers, setSelectedUser, creditLimits, onConfig, onStats }) {
   const [products, setProducts] = useState(initialProducts);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("lastActivity");
@@ -48,17 +46,17 @@ export default function MainPage({ users, setUsers, setSelectedUser, creditLimit
       <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
         <Box sx={{ flex: 1 }}>
           <TopBar
-            search={search}
-            setSearch={setSearch}
             sort={sort}
             setSort={setSort}
             sortDir={sortDir}
             setSortDir={setSortDir}
+            search={search}
+            setSearch={setSearch}
+            onConfig={onConfig}
+            onStats={onStats}
           />
         </Box>
-        <IconButton onClick={onConfig} sx={{ height: 40, width: 40, alignSelf: 'center' }} title="Configuration">
-          <SettingsIcon />
-        </IconButton>
+
       </Box>
       <UserGrid users={sorted} setSelectedUser={setSelectedUser} />
       {/* If a user is selected, render the UserPage with products info */}
