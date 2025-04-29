@@ -19,8 +19,8 @@ export const initialUsers = [
       credit,
       lastActivity,
       avatarUrl,
-      topUpSound: "/audio/top-up/139-item-catch.mp3",
-      removeSound: "/audio/remove/and-its-gone.mp3"
+      topUpSound: "/audio/top-up/ka-ching.mp3",
+      removeSound: "/audio/remove/ka-ching.mp3"
     };
   })
 ];
@@ -76,9 +76,9 @@ export function generateTransactionId() {
 }
 
 export const initialProducts = [
-  {"id":1,"name":"Club Mate","price":1.5,"category":"drinks","ean":["4029764001807","4029764001401"],"image":"images/club_mate.png"},
-  {"id":2,"name":"Premium Cola","price":1.5,"category":"drinks","ean":[],"image":"images/premium_cola.png"},
-  {"id":3,"name":"Braumeisters Limonade","price":1,"category":"drinks","ean":["4054500114862","4054500114855","4054500114800","4054500114817"],"image":"images/braumeister_limo.png"},
+  {"id":1,"name":"Club Mate","price":1.5,"category":"drinks","ean":["4029764001807","4029764001401"],"image":"/images/club_mate.png"},
+  {"id":2,"name":"Premium Cola","price":1.5,"category":"drinks","ean":[],"image":"/images/premium_cola.png"},
+  {"id":3,"name":"Braumeisters Limonade","price":1,"category":"drinks","ean":["4054500114862","4054500114855","4054500114800","4054500114817"],"image":"/images/braumeister_limo.png"},
   {"id":4,"name":"Florapower Mate (0,5L)","price":2,"category":"drinks","ean":["4260031874056"],"image":""},
   {"id":5,"name":"Libella","price":1,"category":"drinks","ean":["4010976381122","4010976381115","4010976381214","4010976382310","4010976381672","4010976381863"],"image":""},
   {"id":6,"name":"Mate Mate","price":2,"category":"drinks","ean":["4260310553382"],"image":""},
@@ -138,15 +138,15 @@ export const initialProducts = [
   {"id":60,"name":"Studentenfutter","price":1.5,"category":"snacks","ean":["4004980560000"],"image":""},
   {"id":61,"name":"Twix","price":1,"category":"snacks","ean":["5000159527255","5000159459228","5900951313592"],"image":""},
   {"id":62,"name":"Bier","price":2,"category":"drinks","ean":["40545165","4054500115081","4054500118334","4054500111830","42229728","40545103"],"image":""},
-  {"id":63,"name":"Paulaner Spezi","price":1,"category":"drinks","ean":["4066600603405"],"image":"images/paulaner_spezi.png"},
-  {"id":64,"name":"Glorietta Apfel-Kirsch","price":1,"category":"drinks","ean":["4014086011641"],"image":"images/glorietta-apfelkirsch.png"},
-  {"id":65,"name":"Oettinger OeTea Hell","price":1,"category":"drinks","ean":["4014086011818"],"image":"images/oetea_hell.png"},
-  {"id":66,"name":"Stenger Apfelsaft-Schorle","price":1,"category":"drinks","ean":["4003704002192"],"image":"images/stenger_apfelschorle.png"},
-  {"id":67,"name":"Oettinger OeTea Dunkel","price":1,"category":"drinks","ean":["4014086011801"],"image":"images/oetea_dunkel.png"},
-  {"id":68,"name":"Glorietta ACE","price":1,"category":"drinks","ean":["4014086011689"],"image":"images/glorietta-ace.png"},
+  {"id":63,"name":"Paulaner Spezi","price":1,"category":"drinks","ean":["4066600603405"],"image":"/images/paulaner_spezi.png"},
+  {"id":64,"name":"Glorietta Apfel-Kirsch","price":1,"category":"drinks","ean":["4014086011641"],"image":"/images/glorietta-apfelkirsch.png"},
+  {"id":65,"name":"Oettinger OeTea Hell","price":1,"category":"drinks","ean":["4014086011818"],"image":"/images/oetea_hell.png"},
+  {"id":66,"name":"Stenger Apfelsaft-Schorle","price":1,"category":"drinks","ean":["4003704002192"],"image":"/images/stenger_apfelschorle.png"},
+  {"id":67,"name":"Oettinger OeTea Dunkel","price":1,"category":"drinks","ean":["4014086011801"],"image":"/images/oetea_dunkel.png"},
+  {"id":68,"name":"Glorietta ACE","price":1,"category":"drinks","ean":["4014086011689"],"image":"/images/glorietta-ace.png"},
   {"id":69,"name":"Glorietta Orange","price":1,"category":"drinks","ean":["4014086011610"],"image":""},
-  {"id":70,"name":"Glorietta ISO Sport","price":1,"category":"drinks","ean":["4014086011672"],"image":"images/glorietta-iso.png"},
-  {"id":71,"name":"Glorietta Limonade Zitrone","price":1,"category":"drinks","ean":["4014086011603"],"image":"images/glorietta-zitrone.png"},
+  {"id":70,"name":"Glorietta ISO Sport","price":1,"category":"drinks","ean":["4014086011672"],"image":"/images/glorietta-iso.png"},
+  {"id":71,"name":"Glorietta Limonade Zitrone","price":1,"category":"drinks","ean":["4014086011603"],"image":"/images/glorietta-zitrone.png"},
   {"id":72,"name":"MIOMIO Mate","price":1.5,"category":"drinks","ean":["4002846034504","4002846034559"],"image":""},
   {"id":73,"name":"Welde Naturradler","price":1,"category":"drinks","ean":["4043800017713","4043800000548"],"image":""},
   {"id":74,"name":"Stenger Cassis-Schorle","price":1,"category":"drinks","ean":["4003704002857"],"image":""},
@@ -160,10 +160,10 @@ export const initialProducts = [
   {"id":82,"name":"Twix Spekulatius","price":1,"category":"snacks","ean":["5000159512527"],"image":""},
   {"id":83,"name":"Ringli","price":1,"category":"snacks","ean":["4003586002570"],"image":""},
   {"id":84,"name":"Manner Neapolitaner","price":1,"category":"snacks","ean":["9000331697048"],"image":""},
-  {"id":85,"name":"Oettinger Malzbier","price":1,"category":"drinks","ean":["4014086010392"],"image":"images/oettinger_malz.png"},
-  {"id":86,"name":"OdenwaldQuelle Wasser","price":0.5,"category":"drinks","ean":["4084700672114","4084700672015"],"image":"images/Odenwald_wasser.png"},
-  {"id":87,"name":"Glorietta ColaMix","price":1,"category":"drinks","ean":["4014086011634"],"image":"images/glorietta-colamix.png"},
-  {"id":88,"name":"Kurpfalz ColaMix","price":1,"category":"drinks","ean":["4043800016334"],"image":"images/kurpfalz-colamix.png"},
+  {"id":85,"name":"Oettinger Malzbier","price":1,"category":"drinks","ean":["4014086010392"],"image":"/images/oettinger_malz.png"},
+  {"id":86,"name":"OdenwaldQuelle Wasser","price":0.5,"category":"drinks","ean":["4084700672114","4084700672015"],"image":"/images/Odenwald_wasser.png"},
+  {"id":87,"name":"Glorietta ColaMix","price":1,"category":"drinks","ean":["4014086011634"],"image":"/images/glorietta-colamix.png"},
+  {"id":88,"name":"Kurpfalz ColaMix","price":1,"category":"drinks","ean":["4043800016334"],"image":"/images/kurpfalz-colamix.png"},
   {"id":89,"name":"Tannenzäpfle","price":1.5,"category":"drinks","ean":["41051825"],"image":""},
   {"id":90,"name":"Leikeim ColaMix","price":1,"category":"drinks","ean":["4016762042543"],"image":""},
   {"id":91,"name":"Brumeister ColaMix","price":1,"category":"drinks","ean":["4054500114886"],"image":""},

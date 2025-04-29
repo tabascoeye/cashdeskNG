@@ -6,10 +6,8 @@ import IconButton from "@mui/material/IconButton";
 import AddIcon from "@mui/icons-material/Add";
 import UserGrid from "./UserGrid";
 import TopBar from "./TopBar";
-import { initialProducts } from "../data";
 
-export default function MainPage({ users, setUsers, setSelectedUser, creditLimits, onConfig, onStats }) {
-  const [products, setProducts] = useState(initialProducts);
+export default function MainPage({ users, setUsers, setSelectedUser, creditLimits, onConfig, onStats, products }) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("lastActivity");
   const [sortDir, setSortDir] = useState("desc");
@@ -22,7 +20,6 @@ export default function MainPage({ users, setUsers, setSelectedUser, creditLimit
       if (sortDir === "asc") return a.username.localeCompare(b.username);
       return b.username.localeCompare(a.username);
     }
-    // lastActivity
     return b.lastActivity - a.lastActivity;
   });
 
@@ -60,8 +57,6 @@ export default function MainPage({ users, setUsers, setSelectedUser, creditLimit
 
       </Box>
       <UserGrid users={sorted} setSelectedUser={setSelectedUser} />
-      {/* If a user is selected, render the UserPage with products info */}
-      {/* The actual conditional rendering may be in App.js, but ensure products/setProducts are passed to UserPage wherever it is used */}
       <Fab
         color="primary"
         aria-label="add"
@@ -70,18 +65,6 @@ export default function MainPage({ users, setUsers, setSelectedUser, creditLimit
       >
         <AddIcon />
       </Fab>
-      {/*
-      If UserPage is rendered here, e.g.,
-      {selectedUser && (
-        <UserPage
-          user={users.find(u => u.id === selectedUser)}
-          setUsers={setUsers}
-          products={products}
-          setProducts={setProducts}
-          ...otherProps
-        />
-      )}
-      */}
       {sorted.length === 0 && (
         <Typography variant="h6" sx={{ mt: 6, color: "text.secondary", textAlign: "center" }}>
           No users found.

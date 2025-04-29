@@ -316,7 +316,7 @@ borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button
             onClick={() => handleProduct(prod)}
           >
             {prod.image ? (
-  <img src={prod.image} alt={prod.name} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
+  <img src={prod.image} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
 ) : (
   <Box sx={{ width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button.placeholderBg || '#25293c' }}>
     <ShoppingCart size={32} color="#888" />

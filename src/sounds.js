@@ -5,10 +5,10 @@ export const TOP_UP_SOUNDS = [
 ];
 
 export const REMOVE_SOUNDS = [
+  { label: "ka-ching", value: "/audio/remove/ka-ching.mp3" },
   { label: "aaaand its gone", value: "/audio/remove/and-its-gone.mp3" },
   { label: "dry fart", value: "/audio/remove/dry-fart.mp3" },
   { label: "hee-hee", value: "/audio/remove/hee-hee.mp3" },
-  { label: "ka-ching", value: "/audio/remove/ka-ching.mp3" },
   { label: "Meow", value: "/audio/remove/meow.mp3" },
   { label: "Minecraft NOMs", value: "/audio/remove/minecraft_eat.mp3" },
   { label: "Nokia", value: "/audio/remove/nokia-ringtone.mp3" },

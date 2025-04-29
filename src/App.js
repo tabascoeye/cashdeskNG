@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import Box from "@mui/material/Box";
@@ -33,6 +33,85 @@ export default function App() {
   const [showStats, setShowStats] = useState(false);
   const [toast, setToast] = useState({ open: false, message: "", severity: "info" });
 
+  // Navigation helpers
+  const goToUser = (userId) => {
+    window.history.pushState({ page: "user", userId }, "", `/user/${userId}`);
+    setSelectedUser(userId);
+    setShowConfig(false);
+    setShowStats(false);
+  };
+  const goToStats = () => {
+    window.history.pushState({ page: "stats" }, "", "/stats");
+    setShowStats(true);
+    setShowConfig(false);
+    setSelectedUser(null);
+  };
+  const goToConfig = () => {
+    window.history.pushState({ page: "config" }, "", "/config");
+    setShowConfig(true);
+    setShowStats(false);
+    setSelectedUser(null);
+  };
+  const goToMain = () => {
+    window.history.pushState({ page: "main" }, "", "/");
+    setShowConfig(false);
+    setShowStats(false);
+    setSelectedUser(null);
+  };
+
+  // Listen for browser navigation
+  useEffect(() => {
+    const onPopState = (event) => {
+      const { page, userId } = event.state || {};
+      if (page === "user") {
+        setSelectedUser(userId);
+        setShowConfig(false);
+        setShowStats(false);
+      } else if (page === "stats") {
+        setShowStats(true);
+        setShowConfig(false);
+        setSelectedUser(null);
+      } else if (page === "config") {
+        setShowConfig(true);
+        setShowStats(false);
+        setSelectedUser(null);
+      } else {
+        setShowConfig(false);
+        setShowStats(false);
+        setSelectedUser(null);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Set initial state on load based on URL
+  useEffect(() => {
+    const path = window.location.pathname;
+    if (path.startsWith('/user/')) {
+      const userId = parseInt(path.replace('/user/', ''), 10);
+      setSelectedUser(userId);
+      setShowConfig(false);
+      setShowStats(false);
+      window.history.replaceState({ page: "user", userId }, "", path);
+    } else if (path === '/stats') {
+      setShowStats(true);
+      setShowConfig(false);
+      setSelectedUser(null);
+      window.history.replaceState({ page: "stats" }, "", path);
+    } else if (path === '/config') {
+      setShowConfig(true);
+      setShowStats(false);
+      setSelectedUser(null);
+      window.history.replaceState({ page: "config" }, "", path);
+    } else {
+      setShowConfig(false);
+      setShowStats(false);
+      setSelectedUser(null);
+      window.history.replaceState({ page: "main" }, "", "/");
+    }
+  }, []);
+
   const showToast = (message, severity = "info") => {
     setToast({ open: true, message, severity });
   };
@@ -45,7 +124,7 @@ export default function App() {
           <ConfigPage
             products={products}
             setProducts={setProducts}
-            onBack={() => setShowConfig(false)}
+            onBack={goToMain}
           />
         ) : showStats ? (
           <StatsPage
@@ -53,26 +132,28 @@ export default function App() {
             products={products}
             creditLimits={creditLimits}
             transactions={transactions}
-            onBack={() => setShowStats(false)}
+            onBack={goToMain}
           />
         ) : selectedUser ? (
           <UserPage
             user={users.find((u) => u.id === selectedUser)}
             setUsers={setUsers}
             products={products}
-            setSelectedUser={setSelectedUser}
+            setSelectedUser={goToUser}
             creditLimits={creditLimits}
             showToast={showToast}
             setProducts={setProducts}
+            onBack={goToMain}
           />
         ) : (
           <MainPage
             users={users}
             setUsers={setUsers}
-            setSelectedUser={setSelectedUser}
+            setSelectedUser={goToUser}
             creditLimits={creditLimits}
-            onConfig={() => setShowConfig(true)}
-            onStats={() => setShowStats(true)}
+            onConfig={goToConfig}
+            onStats={goToStats}
+            products={initialProducts}
           />
         )}
         <Toast open={toast.open} message={toast.message} severity={toast.severity} onClose={() => setToast({ ...toast, open: false })} />

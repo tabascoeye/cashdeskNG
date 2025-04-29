@@ -12,7 +12,7 @@ const theme = {
   highlight: "#a6e3a1",
   border: "#313244",
   shadow: "rgba(30,34,46,0.2)",
-  userCreditPositive: "#a6e3a1",
+  userCreditPositive: "#4d8",
   userCreditNegative: "#ef5350",
   button: {
     // UserGrid (primary) button style
