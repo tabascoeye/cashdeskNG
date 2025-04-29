@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { ArrowLeft, Pencil, ShoppingCart } from 'lucide-react';
 import TextField from "@mui/material/TextField";
 import Divider from "@mui/material/Divider";
 import theme from "../theme";
@@ -302,8 +302,14 @@ borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button
             }}
             onClick={() => handleProduct(prod)}
           >
-            <img src={prod.image} alt={prod.name} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
-            {prod.name} <br />
+            {prod.image ? (
+  <img src={prod.image} alt={prod.name} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
+) : (
+  <Box sx={{ width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button.placeholderBg || '#25293c' }}>
+    <ShoppingCart size={32} color="#888" />
+  </Box>
+)}
+{prod.name} <br />
             <span style={{ fontWeight: 400, fontSize: 18 }}>{prod.price.toFixed(2)}€</span>
           </Button>
         ))}
@@ -343,8 +349,14 @@ borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button
             }}
             onClick={() => handleProduct(prod)}
           >
-            <img src={prod.image} alt={prod.name} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
-            {prod.name} <br />
+            {prod.image ? (
+  <img src={prod.image} alt={prod.name} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
+) : (
+  <Box sx={{ width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button.placeholderBg || '#25293c' }}>
+    <ShoppingCart size={32} color="#888" />
+  </Box>
+)}
+{prod.name} <br />
             <span style={{ fontWeight: 400, fontSize: 18 }}>{prod.price.toFixed(2)}€</span>
           </Button>
         ))}

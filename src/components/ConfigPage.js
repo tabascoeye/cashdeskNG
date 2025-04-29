@@ -90,7 +90,10 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           <TextField
             label="EAN Code"
             value={newProduct.ean}
-            onChange={(e) => setNewProduct({ ...newProduct, ean: e.target.value })}
+            onChange={(e) => {
+              let ean = e.target.value.replaceAll('∆', '');
+              setNewProduct({ ...newProduct, ean });
+            }}
             sx={{ minWidth: 180 }}
           />
           <TextField
@@ -117,7 +120,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
         </Box>
       </Box>
       <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
-      <Box sx={{ borderRadius: 2, bgcolor: 'background.paper', p: 3, boxShadow: 2, maxWidth: 720, mx: 'auto' }} onClick={e => e.stopPropagation()}>
+      <Box sx={{ borderRadius: 2, bgcolor: 'background.paper', p: 3, boxShadow: 2, maxWidth: 1100, mx: 'auto', minWidth: 800, overflowX: 'auto' }} onClick={e => e.stopPropagation()}>
         <Box sx={{ display: 'flex', fontWeight: 700, color: 'text.secondary', mb: 2, pb: 2, borderBottom: '1px solid #313244', userSelect: 'none', gap: 3, minHeight: 48 }}>
           <Box sx={{ width: 48, textAlign: 'center', display: 'flex', alignItems: 'center', height: 48 }}>Image</Box>
           <Box
@@ -160,7 +163,13 @@ export default function ConfigPage({ products, setProducts, onBack }) {
             </Box>
             <Box sx={{ flex: 2 }}>{prod.name}</Box>
             <Box sx={{ flex: 1, textAlign: 'right' }}>{prod.price?.toFixed(2)}</Box>
-            <Box sx={{ flex: 2, textAlign: 'center', fontFamily: 'monospace', letterSpacing: 1 }}>{prod.ean}</Box>
+            <Box sx={{ flex: 2, textAlign: 'center', fontFamily: 'monospace', letterSpacing: 1, whiteSpace: 'pre-line', wordBreak: 'break-all' }}>{
+  Array.isArray(prod.ean)
+    ? prod.ean.join('\n')
+    : (typeof prod.ean === 'string' && prod.ean.includes(','))
+      ? prod.ean.split(',').map(e => e.trim()).join('\n')
+      : prod.ean
+}</Box>
             <Box sx={{ width: 90, textAlign: 'center' }}>{prod.category}</Box>
             <Box sx={{ width: 40, textAlign: 'center' }}>
               <IconButton onClick={e => { e.stopPropagation(); handleRemove(prod.id); }} color="error" size="small" title="Delete">
