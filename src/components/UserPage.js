@@ -9,6 +9,7 @@ import Divider from "@mui/material/Divider";
 import theme from "../theme";
 
 import { TOP_UP_SOUNDS, REMOVE_SOUNDS, ERROR_SOUNDS } from "../sounds";
+import { transactions, generateTransactionId } from "../data";
 
 const amounts = [0.5, 1, 2, 5, 10, 20];
 
@@ -33,7 +34,7 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
       audioRef.current.play();
     }
   };
-  const updateCredit = (delta, action = "") => {
+  const updateCredit = (delta, action = "", opts = {}) => {
     const currentUser = user;
     const newCredit = currentUser.credit + delta;
     if (newCredit < creditLimits.min || newCredit > creditLimits.max) {
@@ -44,10 +45,10 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
         audioRef.current.currentTime = 0;
         audioRef.current.play();
       }
-     showToast("Credit limit reached!", "warning");
+      showToast("Credit limit reached!", "warning");
       return;
     }
-   setUsers((users) =>
+    setUsers((users) =>
       users.map((u) =>
         u.id === user.id
           ? {
@@ -58,9 +59,19 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
               ),
               lastActivity: Date.now(),
             }
-         : u
+          : u
       )
     );
+    // Record transaction
+    const { productId = null, type = null } = opts;
+    transactions.unshift({
+      transactionId: generateTransactionId(),
+      timestamp: new Date().toISOString(),
+      userid: user.id,
+      productId: typeof productId !== "undefined" ? productId : null,
+      creditDelta: delta,
+      type: type || (delta > 0 ? "topup" : "remove"),
+    });
     if (action) showToast(action, "success");
     // Play top-up or remove sound
     const soundToPlay = delta > 0 ? (editTopUpSound || TOP_UP_SOUNDS[0].value) : (editRemoveSound || REMOVE_SOUNDS[0].value);
@@ -69,11 +80,13 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
       audioRef.current.currentTime = 0;
       audioRef.current.play();
     }
- };
+  };
+
 
   const handleProduct = (product) => {
-    updateCredit(-product.price, `Purchased ${product.name}`);
+    updateCredit(-product.price, `Purchased ${product.name}`, { productId: product.id, type: "purchase" });
   };
+
 
   const handleSaveName = () => {
     if (editName && editName !== user.username) {
@@ -361,6 +374,7 @@ borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button
           </Button>
         ))}
       </Box>
-    </Box>
+
+  </Box>
   );
 }

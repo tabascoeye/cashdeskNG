@@ -11,8 +11,8 @@ export const initialUsers = [
     const avatarUrl = `https://api.dicebear.com/7.x/bottts/png?seed=${encodeURIComponent(username)}`
     // Random credit between -50 and 150
     const credit = Math.floor(Math.random() * 201) - 50;
-    // Random lastActivity within last 30 days
-    const lastActivity = Date.now() - Math.floor(Math.random() * 30 * 24 * 60 * 60 * 1000);
+    // Random lastActivity within last 365 days
+    const lastActivity = Date.now() - Math.floor(Math.random() * 365 * 24 * 60 * 60 * 1000);
     return {
       id: i + 1,
       username,
@@ -24,6 +24,56 @@ export const initialUsers = [
     };
   })
 ];
+
+// In-memory transaction log
+export const transactions = [
+  {transactionId:'txn_1001',timestamp:'2025-04-28T18:31:00+02:00',userid:1,productId:2,creditDelta:-1.5,type:'purchase'},
+  {transactionId:'txn_1002',timestamp:'2025-04-28T19:00:00+02:00',userid:1,productId:null,creditDelta:5.0,type:'topup'},
+  {transactionId:'txn_1003',timestamp:'2025-04-27T17:45:00+02:00',userid:2,productId:1,creditDelta:-1.5,type:'purchase'},
+  {transactionId:'txn_1004',timestamp:'2025-04-27T18:00:00+02:00',userid:2,productId:null,creditDelta:-2.0,type:'remove'},
+  {transactionId:'txn_1005',timestamp:'2025-04-26T14:20:00+02:00',userid:3,productId:null,creditDelta:10.0,type:'topup'},
+  {transactionId:'txn_1006',timestamp:'2025-04-25T12:10:00+02:00',userid:4,productId:4,creditDelta:-2.0,type:'purchase'},
+  {transactionId:'txn_1007',timestamp:'2025-04-25T13:15:00+02:00',userid:4,productId:null,creditDelta:5.0,type:'topup'},
+  {transactionId:'txn_1008',timestamp:'2025-04-25T13:18:00+02:00',userid:4,productId:5,creditDelta:-1.0,type:'purchase'},
+  {transactionId:'txn_1009',timestamp:'2025-04-24T09:30:00+02:00',userid:5,productId:3,creditDelta:-1.0,type:'purchase'},
+  {transactionId:'txn_1010',timestamp:'2025-04-24T10:00:00+02:00',userid:5,productId:null,creditDelta:2.0,type:'topup'},
+  {transactionId:'txn_1011',timestamp:'2025-04-23T11:00:00+02:00',userid:6,productId:7,creditDelta:-2.0,type:'purchase'},
+  {transactionId:'txn_1012',timestamp:'2025-04-23T11:30:00+02:00',userid:6,productId:null,creditDelta:2.0,type:'topup'},
+  {transactionId:'txn_1013',timestamp:'2025-04-22T15:00:00+02:00',userid:7,productId:8,creditDelta:-0.5,type:'purchase'},
+  {transactionId:'txn_1014',timestamp:'2025-04-22T15:10:00+02:00',userid:7,productId:9,creditDelta:-0.5,type:'purchase'},
+  {transactionId:'txn_1015',timestamp:'2025-04-22T15:20:00+02:00',userid:7,productId:null,creditDelta:1.0,type:'topup'},
+  {transactionId:'txn_1016',timestamp:'2025-04-21T16:45:00+02:00',userid:8,productId:null,creditDelta:10.0,type:'topup'},
+  {transactionId:'txn_1017',timestamp:'2025-04-21T17:00:00+02:00',userid:8,productId:2,creditDelta:-1.5,type:'purchase'},
+  {transactionId:'txn_1018',timestamp:'2025-04-21T17:05:00+02:00',userid:8,productId:3,creditDelta:-1.0,type:'purchase'},
+  {transactionId:'txn_1019',timestamp:'2025-04-20T18:00:00+02:00',userid:9,productId:null,creditDelta:2.0,type:'topup'},
+  {transactionId:'txn_1020',timestamp:'2025-04-20T18:15:00+02:00',userid:9,productId:1,creditDelta:-1.5,type:'purchase'},
+  {transactionId:'txn_1021',timestamp:'2025-04-19T19:00:00+02:00',userid:10,productId:null,creditDelta:-2.0,type:'remove'},
+  {transactionId:'txn_1022',timestamp:'2025-04-19T19:10:00+02:00',userid:10,productId:4,creditDelta:-2.0,type:'purchase'},
+  {transactionId:'txn_1023',timestamp:'2025-04-19T19:20:00+02:00',userid:10,productId:null,creditDelta:5.0,type:'topup'},
+  {transactionId:'txn_1024',timestamp:'2025-04-18T20:00:00+02:00',userid:11,productId:5,creditDelta:-1.0,type:'purchase'},
+  {transactionId:'txn_1025',timestamp:'2025-04-18T20:30:00+02:00',userid:11,productId:null,creditDelta:2.0,type:'topup'},
+  {transactionId:'txn_1026',timestamp:'2025-04-17T21:00:00+02:00',userid:12,productId:6,creditDelta:-2.0,type:'purchase'},
+  {transactionId:'txn_1027',timestamp:'2025-04-17T21:10:00+02:00',userid:12,productId:null,creditDelta:4.0,type:'topup'},
+  {transactionId:'txn_1028',timestamp:'2025-04-16T22:00:00+02:00',userid:13,productId:7,creditDelta:-2.0,type:'purchase'},
+  {transactionId:'txn_1029',timestamp:'2025-04-16T22:05:00+02:00',userid:13,productId:8,creditDelta:-0.5,type:'purchase'},
+  {transactionId:'txn_1030',timestamp:'2025-04-16T22:10:00+02:00',userid:13,productId:null,creditDelta:2.0,type:'topup'},
+  {transactionId:'txn_1031',timestamp:'2025-04-15T23:00:00+02:00',userid:14,productId:9,creditDelta:-0.5,type:'purchase'},
+  {transactionId:'txn_1032',timestamp:'2025-04-15T23:10:00+02:00',userid:14,productId:10,creditDelta:-0.5,type:'purchase'},
+  {transactionId:'txn_1033',timestamp:'2025-04-15T23:20:00+02:00',userid:14,productId:null,creditDelta:1.0,type:'topup'},
+  {transactionId:'txn_1034',timestamp:'2025-04-14T12:00:00+02:00',userid:15,productId:null,creditDelta:20.0,type:'topup'},
+  {transactionId:'txn_1035',timestamp:'2025-04-14T12:15:00+02:00',userid:15,productId:1,creditDelta:-1.5,type:'purchase'},
+  {transactionId:'txn_1036',timestamp:'2025-04-14T12:20:00+02:00',userid:15,productId:2,creditDelta:-1.5,type:'purchase'},
+  {transactionId:'txn_1037',timestamp:'2025-04-13T13:00:00+02:00',userid:16,productId:3,creditDelta:-1.0,type:'purchase'},
+  {transactionId:'txn_1038',timestamp:'2025-04-13T13:10:00+02:00',userid:16,productId:null,creditDelta:5.0,type:'topup'},
+  {transactionId:'txn_1039',timestamp:'2025-04-12T14:00:00+02:00',userid:17,productId:4,creditDelta:-2.0,type:'purchase'},
+  {transactionId:'txn_1040',timestamp:'2025-04-12T14:15:00+02:00',userid:17,productId:null,creditDelta:10.0,type:'topup'}
+];
+
+// Helper to generate unique transaction IDs
+let transactionCounter = 1;
+export function generateTransactionId() {
+  return `txn_${transactionCounter++}`;
+}
 
 export const initialProducts = [
   {"id":1,"name":"Club Mate","price":1.5,"category":"drinks","ean":["4029764001807","4029764001401"],"image":"images/club_mate.png"},

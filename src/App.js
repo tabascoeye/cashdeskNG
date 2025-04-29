@@ -7,7 +7,7 @@ import UserPage from "./components/UserPage";
 import ConfigPage from "./components/ConfigPage";
 import StatsPage from "./components/StatsPage";
 import Toast from "./components/Toast";
-import { initialUsers, initialProducts, CREDIT_LIMITS } from "./data";
+import { initialUsers, initialProducts, CREDIT_LIMITS, transactions } from "./data";
 
 const catppuccinDark = {
   palette: {
@@ -52,6 +52,7 @@ export default function App() {
             users={users}
             products={products}
             creditLimits={creditLimits}
+            transactions={transactions}
             onBack={() => setShowStats(false)}
           />
         ) : selectedUser ? (
