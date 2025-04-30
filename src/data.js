@@ -25,55 +25,6 @@ export const initialUsers = [
   })
 ];
 
-// In-memory transaction log
-export const transactions = [
-  {transactionId:'txn_1001',timestamp:'2025-04-28T18:31:00+02:00',userid:1,productId:2,creditDelta:-1.5,type:'purchase'},
-  {transactionId:'txn_1002',timestamp:'2025-04-28T19:00:00+02:00',userid:1,productId:null,creditDelta:5.0,type:'topup'},
-  {transactionId:'txn_1003',timestamp:'2025-04-27T17:45:00+02:00',userid:2,productId:1,creditDelta:-1.5,type:'purchase'},
-  {transactionId:'txn_1004',timestamp:'2025-04-27T18:00:00+02:00',userid:2,productId:null,creditDelta:-2.0,type:'remove'},
-  {transactionId:'txn_1005',timestamp:'2025-04-26T14:20:00+02:00',userid:3,productId:null,creditDelta:10.0,type:'topup'},
-  {transactionId:'txn_1006',timestamp:'2025-04-25T12:10:00+02:00',userid:4,productId:4,creditDelta:-2.0,type:'purchase'},
-  {transactionId:'txn_1007',timestamp:'2025-04-25T13:15:00+02:00',userid:4,productId:null,creditDelta:5.0,type:'topup'},
-  {transactionId:'txn_1008',timestamp:'2025-04-25T13:18:00+02:00',userid:4,productId:5,creditDelta:-1.0,type:'purchase'},
-  {transactionId:'txn_1009',timestamp:'2025-04-24T09:30:00+02:00',userid:5,productId:3,creditDelta:-1.0,type:'purchase'},
-  {transactionId:'txn_1010',timestamp:'2025-04-24T10:00:00+02:00',userid:5,productId:null,creditDelta:2.0,type:'topup'},
-  {transactionId:'txn_1011',timestamp:'2025-04-23T11:00:00+02:00',userid:6,productId:7,creditDelta:-2.0,type:'purchase'},
-  {transactionId:'txn_1012',timestamp:'2025-04-23T11:30:00+02:00',userid:6,productId:null,creditDelta:2.0,type:'topup'},
-  {transactionId:'txn_1013',timestamp:'2025-04-22T15:00:00+02:00',userid:7,productId:8,creditDelta:-0.5,type:'purchase'},
-  {transactionId:'txn_1014',timestamp:'2025-04-22T15:10:00+02:00',userid:7,productId:9,creditDelta:-0.5,type:'purchase'},
-  {transactionId:'txn_1015',timestamp:'2025-04-22T15:20:00+02:00',userid:7,productId:null,creditDelta:1.0,type:'topup'},
-  {transactionId:'txn_1016',timestamp:'2025-04-21T16:45:00+02:00',userid:8,productId:null,creditDelta:10.0,type:'topup'},
-  {transactionId:'txn_1017',timestamp:'2025-04-21T17:00:00+02:00',userid:8,productId:2,creditDelta:-1.5,type:'purchase'},
-  {transactionId:'txn_1018',timestamp:'2025-04-21T17:05:00+02:00',userid:8,productId:3,creditDelta:-1.0,type:'purchase'},
-  {transactionId:'txn_1019',timestamp:'2025-04-20T18:00:00+02:00',userid:9,productId:null,creditDelta:2.0,type:'topup'},
-  {transactionId:'txn_1020',timestamp:'2025-04-20T18:15:00+02:00',userid:9,productId:1,creditDelta:-1.5,type:'purchase'},
-  {transactionId:'txn_1021',timestamp:'2025-04-19T19:00:00+02:00',userid:10,productId:null,creditDelta:-2.0,type:'remove'},
-  {transactionId:'txn_1022',timestamp:'2025-04-19T19:10:00+02:00',userid:10,productId:4,creditDelta:-2.0,type:'purchase'},
-  {transactionId:'txn_1023',timestamp:'2025-04-19T19:20:00+02:00',userid:10,productId:null,creditDelta:5.0,type:'topup'},
-  {transactionId:'txn_1024',timestamp:'2025-04-18T20:00:00+02:00',userid:11,productId:5,creditDelta:-1.0,type:'purchase'},
-  {transactionId:'txn_1025',timestamp:'2025-04-18T20:30:00+02:00',userid:11,productId:null,creditDelta:2.0,type:'topup'},
-  {transactionId:'txn_1026',timestamp:'2025-04-17T21:00:00+02:00',userid:12,productId:6,creditDelta:-2.0,type:'purchase'},
-  {transactionId:'txn_1027',timestamp:'2025-04-17T21:10:00+02:00',userid:12,productId:null,creditDelta:4.0,type:'topup'},
-  {transactionId:'txn_1028',timestamp:'2025-04-16T22:00:00+02:00',userid:13,productId:7,creditDelta:-2.0,type:'purchase'},
-  {transactionId:'txn_1029',timestamp:'2025-04-16T22:05:00+02:00',userid:13,productId:8,creditDelta:-0.5,type:'purchase'},
-  {transactionId:'txn_1030',timestamp:'2025-04-16T22:10:00+02:00',userid:13,productId:null,creditDelta:2.0,type:'topup'},
-  {transactionId:'txn_1031',timestamp:'2025-04-15T23:00:00+02:00',userid:14,productId:9,creditDelta:-0.5,type:'purchase'},
-  {transactionId:'txn_1032',timestamp:'2025-04-15T23:10:00+02:00',userid:14,productId:10,creditDelta:-0.5,type:'purchase'},
-  {transactionId:'txn_1033',timestamp:'2025-04-15T23:20:00+02:00',userid:14,productId:null,creditDelta:1.0,type:'topup'},
-  {transactionId:'txn_1034',timestamp:'2025-04-14T12:00:00+02:00',userid:15,productId:null,creditDelta:20.0,type:'topup'},
-  {transactionId:'txn_1035',timestamp:'2025-04-14T12:15:00+02:00',userid:15,productId:1,creditDelta:-1.5,type:'purchase'},
-  {transactionId:'txn_1036',timestamp:'2025-04-14T12:20:00+02:00',userid:15,productId:2,creditDelta:-1.5,type:'purchase'},
-  {transactionId:'txn_1037',timestamp:'2025-04-13T13:00:00+02:00',userid:16,productId:3,creditDelta:-1.0,type:'purchase'},
-  {transactionId:'txn_1038',timestamp:'2025-04-13T13:10:00+02:00',userid:16,productId:null,creditDelta:5.0,type:'topup'},
-  {transactionId:'txn_1039',timestamp:'2025-04-12T14:00:00+02:00',userid:17,productId:4,creditDelta:-2.0,type:'purchase'},
-  {transactionId:'txn_1040',timestamp:'2025-04-12T14:15:00+02:00',userid:17,productId:null,creditDelta:10.0,type:'topup'}
-];
-
-// Helper to generate unique transaction IDs
-let transactionCounter = 1;
-export function generateTransactionId() {
-  return `txn_${transactionCounter++}`;
-}
 
 export const initialProducts = [
   {"id":1,"name":"Club Mate","price":1.5,"category":"drinks","ean":["4029764001807","4029764001401"],"image":"/images/club_mate.png"},
@@ -212,3 +163,140 @@ export const initialProducts = [
   {"id":134,"name":"ClubMateCola","price":1.5,"category":"drinks","ean":["4029764001883"],"image":""},
   {"id":135,"name":"Twix Salted Caramel","price":1,"category":"snacks","ean":["5000159556873"],"image":""}
 ];
+
+
+// Helper functions for generating random data
+function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function randomChoice(arr) { return arr[randomInt(0, arr.length - 1)]; }
+
+// Generate transactions for a full year (April 2024 to April 2025)
+function generateYearOfTransactions() {
+  const transactions = [];
+  let txnCounter = 1;
+  
+  // Start date: April 15, 2024
+  const startDate = new Date('2024-04-15T00:00:00+02:00');
+  // End date: April 30, 2025 (current date)
+  const endDate = new Date('2025-04-30T00:00:00+02:00');
+  
+  // Calculate days between start and end
+  const daysBetween = Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24));
+  
+  // Generate different patterns of activity
+  // Some users are very active, some are moderately active, some are barely active
+  const userActivityPatterns = {};
+  initialUsers.forEach(user => {
+    // Assign a random activity level to each user (1-10)
+    userActivityPatterns[user.id] = randomInt(1, 10);
+  });
+  
+  // Product popularity - some products are purchased more often
+  const productPopularity = {};
+  initialProducts.forEach(product => {
+    productPopularity[product.id] = randomInt(1, 10);
+  });
+  
+  // Generate transactions for each day
+  for (let day = 0; day <= daysBetween; day++) {
+    const currentDate = new Date(startDate);
+    currentDate.setDate(startDate.getDate() + day);
+    
+    // Weekdays have more activity than weekends
+    const isWeekend = currentDate.getDay() === 0 || currentDate.getDay() === 6;
+    const baseTransactionsPerDay = isWeekend ? randomInt(15, 30) : randomInt(30, 60);
+    
+    // Seasonal variations - more activity during semester time, less during holidays
+    // Simple model: More activity in May-July and October-February
+    const month = currentDate.getMonth();
+    let seasonalMultiplier = 1.0;
+    if ((month >= 4 && month <= 6) || (month >= 9 && month <= 1)) {
+      seasonalMultiplier = 1.5; // More activity during semester
+    } else if (month >= 7 && month <= 8) {
+      seasonalMultiplier = 0.7; // Less activity during summer break
+    } else if (month >= 2 && month <= 3) {
+      seasonalMultiplier = 0.8; // Less activity during spring break
+    }
+    
+    const transactionsToday = Math.floor(baseTransactionsPerDay * seasonalMultiplier);
+    
+    // Generate transactions for this day
+    for (let t = 0; t < transactionsToday; t++) {
+      // Distribute transactions throughout the day (8:00 - 22:00)
+      const hour = randomInt(8, 22);
+      const minute = randomInt(0, 59);
+      const second = randomInt(0, 59);
+      
+      currentDate.setHours(hour, minute, second);
+      const timestamp = currentDate.toISOString();
+      
+      // Select a user based on activity patterns (more active users appear more often)
+      let userPool = [];
+      initialUsers.forEach(user => {
+        // Add user to the pool multiple times based on their activity level
+        for (let i = 0; i < userActivityPatterns[user.id]; i++) {
+          userPool.push(user);
+        }
+      });
+      const user = randomChoice(userPool);
+      const userid = user.id;
+      
+      // Determine transaction type
+      // 60% purchases, 30% top-ups, 10% removals
+      const typeRand = Math.random();
+      let type, creditDelta, productId;
+      
+      if (typeRand < 0.6) { // 60% purchase
+        type = 'purchase';
+        
+        // Select a product based on popularity
+        let productPool = [];
+        initialProducts.forEach(product => {
+          // Add product to the pool multiple times based on popularity
+          for (let i = 0; i < productPopularity[product.id]; i++) {
+            productPool.push(product);
+          }
+        });
+        const product = randomChoice(productPool);
+        productId = product.id;
+        creditDelta = -product.price;
+      } else if (typeRand < 0.9) { // 30% topup
+        type = 'topup';
+        productId = null;
+        // Top-up amounts vary: small (1-5), medium (5-15), large (15-30)
+        const topupSizeRand = Math.random();
+        if (topupSizeRand < 0.5) {
+          creditDelta = randomInt(1, 5);
+        } else if (topupSizeRand < 0.8) {
+          creditDelta = randomInt(5, 15);
+        } else {
+          creditDelta = randomInt(15, 30);
+        }
+      } else { // 10% remove
+        type = 'remove';
+        productId = null;
+        creditDelta = -randomInt(1, 10);
+      }
+      
+      // Create transaction
+      transactions.push({
+        transactionId: `txn_${txnCounter++}`,
+        timestamp,
+        userid,
+        productId,
+        creditDelta,
+        type
+      });
+    }
+  }
+  
+  return transactions;
+}
+
+// Generate and export transactions
+export const transactions = generateYearOfTransactions();
+
+// Helper to generate unique transaction IDs
+let transactionCounter = 1;
+export function generateTransactionId() {
+  return `txn_${transactionCounter++}`;
+}

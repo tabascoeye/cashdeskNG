@@ -5,7 +5,8 @@ import IconButton from "@mui/material/IconButton";
 import Divider from "@mui/material/Divider";
 import theme from "../theme";
 import { Users, ShoppingCart, CircleDollarSign, TrendingUp, TrendingDown, ArrowLeft } from 'lucide-react';
-
+import ActivityHeatmap from "./ActivityHeatmap";
+import { aggregateTransactionsByDay } from "./activityHeatmapUtils";
 
 export default function StatsPage({ users = [], products = [], creditLimits = {}, transactions = [], onBack }) {
   const numUsers = users.length;
@@ -52,6 +53,9 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
   // Users active in last 30 days
   const activeUsers30 = users.filter(u => u.lastActivity && isLast30Days(u.lastActivity)).length;
 
+  // Prepare daily activity data for the heatmap
+  const dailyActivity = aggregateTransactionsByDay(transactions);
+
   return (
     <Box sx={{ minHeight: '100vh', background: theme.background, color: theme.text, p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -75,6 +79,7 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
         <StatCard icon={<CircleDollarSign size={48} color="#f7768e" />} label="Credit Out (30d)" value={creditOut30.toFixed(2) + ' €'} color={theme.error} />
         <StatCard icon={<CircleDollarSign size={48} color="#e0af68" />} label="Credit Delta (30d)" value={creditDelta30.toFixed(2) + ' €'} color="#e0af68" />
       </Box>
+      <ActivityHeatmap data={dailyActivity} />
       <Divider sx={{ mb: 4, bgcolor: theme.surface2 }} />
       <TopProductsRow title="Top 5 Drinks (30d)" products={topDrinks30} color={theme.secondary} />
       <TopProductsRow title="Top 5 Snacks (30d)" products={topSnacks30} color={theme.secondary} />
