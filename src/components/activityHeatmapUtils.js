@@ -16,23 +16,34 @@ export function aggregateTransactionsByDay(transactions) {
   // We need to ensure we have complete months to avoid the activity-graph error
   const result = [];
   
-  // Get the first day of the current month
+  // Get the first and last day of the current month
   const now = new Date();
-  const startOfCurrentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const endOfCurrentMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   
-  // Go back 12 full months to get a complete year
-  const startDate = new Date(startOfCurrentMonth);
-  startDate.setMonth(startDate.getMonth() - 12);
+  // Go back 11 full months to get the last year
+  const startDate = new Date(now.getFullYear(), now.getMonth() - 11, 2);
   
-  // Create a date range with all days between startDate and now
+  // Create a date range with all days between startDate and end of current month
   let currentDate = new Date(startDate);
-  while (currentDate <= now) {
+  while (currentDate <= endOfCurrentMonth) {
     const dateStr = currentDate.toISOString().slice(0, 10);
     result.push(days[dateStr] || { date: dateStr, purchases: 0, topups: 0, removes: 0 });
-    
-    // Move to next day
     currentDate.setDate(currentDate.getDate() + 1);
   }
-  
   return result;
+}
+
+export function formatActivityGraphData(transactions) {
+  const dailyStats = aggregateTransactionsByDay(transactions);
+  
+  return dailyStats.map(day => {
+    const creditAdded = day.topups;
+    const creditSubtracted = day.purchases + day.removes;
+    const net = creditAdded - creditSubtracted;
+    
+    return {
+      date: day.date,
+      value: Math.abs(net),
+    };
+  });
 }

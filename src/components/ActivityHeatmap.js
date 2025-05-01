@@ -3,9 +3,8 @@ import activityGraph from "@hsablonniere/activity-graph";
 /**
  * Props:
  *   data: Array of { date: 'YYYY-MM-DD', purchases: number, topups: number, removes: number }
- *   onClickDay?: function(date, stats)
  */
-export default function ActivityHeatmap({ data, onClickDay }) {
+export default function ActivityHeatmap({ data }) {
   const graphRef = useRef(null);
 
   // Map daily stats to ActivityGraphDataEntry with 'parts' for coloring
@@ -28,37 +27,25 @@ export default function ActivityHeatmap({ data, onClickDay }) {
         // Shades of green, 4 levels
         let lvl = Math.ceil((delta / (max || 1)) * 4);
         parts.push(`green-${lvl}`);
-        title = `+${d.topups}€` + (d.removes ? `, -${d.removes}€` : '');
+        title = `${d.date}: +${d.topups}€` + (d.removes ? `, -${d.removes}€` : '');
       } else if (d.purchases > 0 && d.topups === 0 && d.removes === 0) {
         // Only purchases: shades of red
         let lvl = Math.min(4, Math.ceil(d.purchases / 2));
         parts.push(`red-${lvl}`);
-        title = `${d.purchases} purchases`;
+        title = `${d.date}: ${d.purchases} purchases`;
       } else if (delta < 0) {
         // More removed than added: faded red
         let lvl = Math.min(4, Math.ceil(Math.abs(delta) / (Math.abs(min) || 1) * 4));
         parts.push(`red-${lvl}`);
-        title = `-${d.removes}€, +${d.topups}€`;
+        title = `${d.date}: -${d.removes}€, +${d.topups}€`;
       } else {
         parts.push('neutral');
-        title = 'No activity';
+        title = `${d.date}: No activity`;
       }
       graphData[d.date] = { title, parts };
     });
     graphRef.current.data = graphData;
   }, [data]);
-
-  // Optionally handle onClickDay
-  useEffect(() => {
-    if (!graphRef.current || !onClickDay) return;
-    const handler = e => {
-      const date = e.detail;
-      const stats = data.find(d => d.date === date);
-      onClickDay(date, stats);
-    };
-    graphRef.current.addEventListener('day-click', handler);
-    return () => graphRef.current.removeEventListener('day-click', handler);
-  }, [data, onClickDay]);
 
   // Find range - we know data will have complete months now from activityHeatmapUtils.js
   const startDate = data[0]?.date;
@@ -67,7 +54,7 @@ export default function ActivityHeatmap({ data, onClickDay }) {
   /******************************************************************************************/
   /***** The HTML itself ********/
   return (
-    <div style={{ width: "100%", margin: "32px 0" }}>
+    <div style={{ margin: "32px 0" }}>
       <activity-graph
         ref={graphRef}
         start-date={startDate}
@@ -75,7 +62,7 @@ export default function ActivityHeatmap({ data, onClickDay }) {
         week-start-day={1}
         month-headers="short"
         weekday-headers="narrow"
-        style={{ width: "100%", minHeight: 160, fontFamily: 'Inter, Segoe UI, Arial, sans-serif', fontSize: 15, background: '#1a1b26', borderRadius: 14, padding: 18, boxShadow: '0 2px 16px 0 rgba(30,34,46,0.09)' }}
+        style={{ minHeight: 160, fontFamily: 'Inter, Segoe UI, Arial, sans-serif', fontSize: 15, background: '#1a1b26', borderRadius: 14, padding: 18, boxShadow: '0 2px 16px 0 rgba(30,34,46,0.09)' }}
         aria-label="User activity heatmap"
       />
       <style>{`

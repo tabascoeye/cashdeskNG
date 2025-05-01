@@ -182,7 +182,14 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
         <StatCard icon={<CircleDollarSign size={48} color="#f7768e" />} label="Credit Out (30d)" value={creditOut30.toFixed(2) + ' €'} color={theme.error} />
         <StatCard icon={<CircleDollarSign size={48} color="#e0af68" />} label="Credit Delta (30d)" value={creditDelta30.toFixed(2) + ' €'} color="#e0af68" />
       </Box>
-      <ActivityHeatmap data={dailyActivity} />
+      <Box sx={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        overflow: 'auto',
+        mb: 4 
+      }}>
+        <ActivityHeatmap data={dailyActivity} />
+      </Box>
       <Divider sx={{ mb: 4, bgcolor: theme.surface2 }} />
       <TopProductsRow title="Top 5 Drinks (30d)" products={topDrinks30} color={theme.text} />
       <TopProductsRow title="Top 5 Snacks (30d)" products={topSnacks30} color={theme.text} />
