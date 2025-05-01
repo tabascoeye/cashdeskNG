@@ -6,10 +6,11 @@ import IconButton from "@mui/material/IconButton";
 import { ArrowLeft, Pencil, ShoppingCart } from 'lucide-react';
 import TextField from "@mui/material/TextField";
 import Divider from "@mui/material/Divider";
+import CircularProgress from "@mui/material/CircularProgress";
 import theme from "../theme";
 
 import { TOP_UP_SOUNDS, REMOVE_SOUNDS, ERROR_SOUNDS } from "../sounds";
-import { transactions, generateTransactionId } from "../data";
+import api from "../services/api";
 
 const amounts = [0.5, 1, 2, 5, 10, 20];
 
@@ -67,9 +68,11 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
       audioRef.current.play();
     }
   };
-  const updateCredit = (delta, action = "", opts = {}) => {
+  const updateCredit = async (delta, action = "", opts = {}) => {
+    resetInactivityTimer();
     const currentUser = user;
     const newCredit = currentUser.credit + delta;
+    
     if (newCredit < creditLimits.min || newCredit > creditLimits.max) {
       // Play random error sound
       const errSound = ERROR_SOUNDS[Math.floor(Math.random() * ERROR_SOUNDS.length)];
@@ -81,37 +84,37 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
       showToast("Credit limit reached!", "warning");
       return;
     }
-    setUsers((users) =>
-      users.map((u) =>
-        u.id === user.id
-          ? {
-              ...u,
-              credit: Math.max(
-                creditLimits.min,
-                Math.min(creditLimits.max, u.credit + delta)
-              ),
-              lastActivity: Date.now(),
-            }
-          : u
-      )
-    );
-    // Record transaction
-    const { productId = null, type = null } = opts;
-    transactions.unshift({
-      transactionId: generateTransactionId(),
-      timestamp: new Date().toISOString(),
-      userid: user.id,
-      productId: typeof productId !== "undefined" ? productId : null,
-      creditDelta: delta,
-      type: type || (delta > 0 ? "topup" : "remove"),
-    });
-    if (action) showToast(action, "success");
-    // Play top-up or remove sound
-    const soundToPlay = delta > 0 ? (editTopUpSound || TOP_UP_SOUNDS[0].value) : (editRemoveSound || REMOVE_SOUNDS[0].value);
-    if (audioRef.current) {
-      audioRef.current.src = soundToPlay;
-      audioRef.current.currentTime = 0;
-      audioRef.current.play();
+    
+    try {
+      // Record transaction via API
+      const { productId = null, type = null } = opts;
+      const transactionType = type || (delta > 0 ? "topup" : "remove");
+      
+      const response = await api.user.updateCredit(user.id, {
+        creditDelta: delta,
+        type: transactionType,
+        productId: typeof productId !== "undefined" ? productId : null
+      });
+      
+      // Update local user state
+      setUsers((users) =>
+        users.map((u) =>
+          u.id === user.id ? response.data.user : u
+        )
+      );
+      
+      if (action) showToast(action, "success");
+      
+      // Play top-up or remove sound
+      const soundToPlay = delta > 0 ? (editTopUpSound || TOP_UP_SOUNDS[0].value) : (editRemoveSound || REMOVE_SOUNDS[0].value);
+      if (audioRef.current) {
+        audioRef.current.src = soundToPlay;
+        audioRef.current.currentTime = 0;
+        audioRef.current.play();
+      }
+    } catch (error) {
+      console.error('Error updating credit:', error);
+      showToast("Failed to update credit", "error");
     }
   };
 
@@ -122,52 +125,76 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
   };
 
 
-  const handleSaveName = () => {
+  const handleSaveName = async () => {
     resetInactivityTimer();
     if (editName && editName !== user.username) {
-      setUsers((users) =>
-        users.map((u) =>
-          u.id === user.id ? { ...u, username: editName } : u
-        )
-      );
-      showToast("Username updated", "info");
+      try {
+        const response = await api.user.update(user.id, { username: editName });
+        setUsers((users) =>
+          users.map((u) =>
+            u.id === user.id ? { ...u, username: editName } : u
+          )
+        );
+        showToast("Username updated", "info");
+      } catch (error) {
+        console.error('Error updating username:', error);
+        showToast("Failed to update username", "error");
+      }
     }
- };
+  };
 
-  const handleSaveAvatar = () => {
+  const handleSaveAvatar = async () => {
     resetInactivityTimer();
     if (editAvatar.endsWith(".png") || editAvatar === "") {
-      setUsers((users) =>
-        users.map((u) =>
-          u.id === user.id ? { ...u, avatarUrl: editAvatar } : u
-        )
-      );
-      showToast("Avatar updated", "info");
+      try {
+        const response = await api.user.update(user.id, { avatarUrl: editAvatar });
+        setUsers((users) =>
+          users.map((u) =>
+            u.id === user.id ? { ...u, avatarUrl: editAvatar } : u
+          )
+        );
+        showToast("Avatar updated", "info");
+      } catch (error) {
+        console.error('Error updating avatar:', error);
+        showToast("Failed to update avatar", "error");
+      }
     } else {
       showToast("Avatar must be a PNG URL", "warning");
     }
- };
-
-  const handleSaveTopUpSound = (sound) => {
-    resetInactivityTimer();
-    setUsers((users) =>
-      users.map((u) =>
-        u.id === user.id ? { ...u, topUpSound: sound } : u
-      )
-    );
-    setEditTopUpSound(sound);
-    showToast("Top-up sound updated", "info");
   };
 
-  const handleSaveRemoveSound = (sound) => {
+  const handleSaveTopUpSound = async (sound) => {
     resetInactivityTimer();
-    setUsers((users) =>
-      users.map((u) =>
-        u.id === user.id ? { ...u, removeSound: sound } : u
-      )
-    );
-    setEditRemoveSound(sound);
-    showToast("Remove sound updated", "info");
+    try {
+      const response = await api.user.update(user.id, { topUpSound: sound });
+      setUsers((users) =>
+        users.map((u) =>
+          u.id === user.id ? { ...u, topUpSound: sound } : u
+        )
+      );
+      setEditTopUpSound(sound);
+      showToast("Top-up sound updated", "info");
+    } catch (error) {
+      console.error('Error updating top-up sound:', error);
+      showToast("Failed to update top-up sound", "error");
+    }
+  };
+
+  const handleSaveRemoveSound = async (sound) => {
+    resetInactivityTimer();
+    try {
+      const response = await api.user.update(user.id, { removeSound: sound });
+      setUsers((users) =>
+        users.map((u) =>
+          u.id === user.id ? { ...u, removeSound: sound } : u
+        )
+      );
+      setEditRemoveSound(sound);
+      showToast("Remove sound updated", "info");
+    } catch (error) {
+      console.error('Error updating remove sound:', error);
+      showToast("Failed to update remove sound", "error");
+    }
   };
 
   // Barcode scanner input logic

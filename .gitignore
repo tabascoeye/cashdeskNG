@@ -7,7 +7,6 @@ dist/
 
 # Local env files
 .env
-.env.*
 
 # Log files
 npm-debug.log*
@@ -31,7 +30,5 @@ coverage/
 
 # SQLite DB files
 example.db*
-
-# Optional: lock files (uncomment if you want to ignore them)
-# package-lock.json
-# yarn.lock
+*.db
+server/db/data/

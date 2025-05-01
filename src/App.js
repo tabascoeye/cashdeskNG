@@ -7,7 +7,7 @@ import UserPage from "./components/UserPage";
 import ConfigPage from "./components/ConfigPage";
 import StatsPage from "./components/StatsPage";
 import Toast from "./components/Toast";
-import { initialUsers, initialProducts, CREDIT_LIMITS, transactions } from "./data";
+import api from "./services/api";
 
 const catppuccinDark = {
   palette: {
@@ -25,13 +25,15 @@ const catppuccinDark = {
 const theme = createTheme(catppuccinDark);
 
 export default function App() {
-  const [users, setUsers] = useState(initialUsers);
-  const [products, setProducts] = useState(initialProducts);
+  const [users, setUsers] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [transactions, setTransactions] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
-  const [creditLimits] = useState(CREDIT_LIMITS);
+  const [creditLimits, setCreditLimits] = useState({ min: -50, max: 150 });
   const [showConfig, setShowConfig] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [toast, setToast] = useState({ open: false, message: "", severity: "info" });
+  const [loading, setLoading] = useState(true);
 
   // Navigation helpers
   const goToUser = (userId) => {
@@ -59,6 +61,39 @@ export default function App() {
     setSelectedUser(null);
   };
 
+  // Fetch initial data from the API
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        // Fetch users
+        const usersResponse = await api.user.getAll();
+        setUsers(usersResponse.data);
+        
+        // Fetch products
+        const productsResponse = await api.product.getAll();
+        setProducts(productsResponse.data);
+        
+        // Fetch transactions
+        const transactionsResponse = await api.transaction.getAll();
+        setTransactions(transactionsResponse.data);
+        
+        // Fetch credit limits
+        const settingsResponse = await api.settings.get('credit_limits');
+        if (settingsResponse.data && settingsResponse.data.credit_limits) {
+          setCreditLimits(settingsResponse.data.credit_limits);
+        }
+      } catch (error) {
+        console.error('Error fetching initial data:', error);
+        showToast('Failed to load data from server', 'error');
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchData();
+  }, []);
+  
   // Listen for browser navigation
   useEffect(() => {
     const onPopState = (event) => {
@@ -153,7 +188,8 @@ export default function App() {
             creditLimits={creditLimits}
             onConfig={goToConfig}
             onStats={goToStats}
-            products={initialProducts}
+            products={products}
+            loading={loading}
           />
         )}
         <Toast open={toast.open} message={toast.message} severity={toast.severity} onClose={() => setToast({ ...toast, open: false })} />
