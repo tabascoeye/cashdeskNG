@@ -60,7 +60,7 @@ export default function ActivityHeatmap({ data, onClickDay }) {
     return () => graphRef.current.removeEventListener('day-click', handler);
   }, [data, onClickDay]);
 
-  // Find range
+  // Find range - we know data will have complete months now from activityHeatmapUtils.js
   const startDate = data[0]?.date;
   const endDate = data[data.length - 1]?.date;
 
