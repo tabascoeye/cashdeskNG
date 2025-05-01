@@ -22,11 +22,44 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
   const [barcode, setBarcode] = useState("");
   const audioRef = useRef(null);
   const barcodeInputRef = useRef(null);
+  const inactivityTimerRef = useRef(null);
+
+  // Reset inactivity timer whenever there's user activity
+  const resetInactivityTimer = () => {
+    if (inactivityTimerRef.current) {
+      clearTimeout(inactivityTimerRef.current);
+    }
+    inactivityTimerRef.current = setTimeout(() => {
+      // Navigate back to main page after 30 seconds of inactivity
+      setSelectedUser(null);
+    }, 30000); // 30 seconds
+  };
 
   useEffect(() => {
     // Focus hidden barcode input
     if (barcodeInputRef.current) barcodeInputRef.current.focus();
-  }, []);
+    
+    // Set up initial inactivity timer
+    resetInactivityTimer();
+    
+    // Set up event listeners for user activity
+    const activityEvents = ['mousedown', 'keydown', 'touchstart', 'click'];
+    const handleUserActivity = () => resetInactivityTimer();
+    
+    activityEvents.forEach(event => {
+      document.addEventListener(event, handleUserActivity);
+    });
+    
+    // Clean up event listeners and timer on unmount
+    return () => {
+      if (inactivityTimerRef.current) {
+        clearTimeout(inactivityTimerRef.current);
+      }
+      activityEvents.forEach(event => {
+        document.removeEventListener(event, handleUserActivity);
+      });
+    };
+  }, [setSelectedUser]);
 
   const playSound = () => {
     if (audioRef.current) {
@@ -84,11 +117,13 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
 
 
   const handleProduct = (product) => {
+    resetInactivityTimer();
     updateCredit(-product.price, `Purchased ${product.name}`, { productId: product.id, type: "purchase" });
   };
 
 
   const handleSaveName = () => {
+    resetInactivityTimer();
     if (editName && editName !== user.username) {
       setUsers((users) =>
         users.map((u) =>
@@ -100,6 +135,7 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
  };
 
   const handleSaveAvatar = () => {
+    resetInactivityTimer();
     if (editAvatar.endsWith(".png") || editAvatar === "") {
       setUsers((users) =>
         users.map((u) =>
@@ -113,20 +149,24 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
  };
 
   const handleSaveTopUpSound = (sound) => {
+    resetInactivityTimer();
     setUsers((users) =>
       users.map((u) =>
         u.id === user.id ? { ...u, topUpSound: sound } : u
       )
     );
+    setEditTopUpSound(sound);
     showToast("Top-up sound updated", "info");
   };
 
   const handleSaveRemoveSound = (sound) => {
+    resetInactivityTimer();
     setUsers((users) =>
       users.map((u) =>
         u.id === user.id ? { ...u, removeSound: sound } : u
       )
     );
+    setEditRemoveSound(sound);
     showToast("Remove sound updated", "info");
   };
 

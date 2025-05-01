@@ -1,13 +1,20 @@
 import React from "react";
+/** Material UI imports */
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import Divider from "@mui/material/Divider";
+/** Theme */
 import theme from "../theme";
+/** Icons from lucide (https://lucide.dev/) */
 import { Users, ShoppingCart, CircleDollarSign, TrendingUp, TrendingDown, ArrowLeft } from 'lucide-react';
+/** Activity/Heat map for one year of activity (transactions) */
 import ActivityHeatmap from "./ActivityHeatmap";
 import { aggregateTransactionsByDay } from "./activityHeatmapUtils";
 
+
+/******************************************************************************************/
+/***** Function to create the Stats page ********/
 export default function StatsPage({ users = [], products = [], creditLimits = {}, transactions = [], onBack }) {
   const numUsers = users.length;
   const numProducts = products.length;
@@ -15,9 +22,7 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
   const avgCredit = numUsers > 0 ? (totalCredit / numUsers) : 0;
   const minCredit = Math.min(...users.map(u => u.credit ?? 0));
   const maxCredit = Math.max(...users.map(u => u.credit ?? 0));
-  // --- Transaction-based stats ---
-  // Use current time as 2025-04-29T10:29:53+02:00
-  const now = new Date('2025-04-29T10:29:53+02:00');
+  const now = new Date();
   const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
   const isLast30Days = ts => (now - new Date(ts)) <= THIRTY_DAYS_MS;
 
@@ -36,11 +41,13 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
       .map(([pid, count]) => ({ product: products.find(p => p.id === Number(pid)), count }));
     return sorted;
   }
+
   // Utility: sum credit deltas for a type (or types)
   function sumCredit(transactions, types, last30Days = false) {
     return transactions.filter(t => types.includes(t.type) && (!last30Days || isLast30Days(t.timestamp)))
       .reduce((sum, t) => sum + (t.creditDelta || 0), 0);
   }
+
   // Top 5 products
   const topDrinks30 = getTopProducts(transactions, products, 'drinks', true, 5);
   const topSnacks30 = getTopProducts(transactions, products, 'snacks', true, 5);
@@ -56,6 +63,102 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
   // Prepare daily activity data for the heatmap
   const dailyActivity = aggregateTransactionsByDay(transactions);
 
+  // A single instance of a stat card, to be rendered in the page multiple times
+  function StatCard({ icon, label, value, usernames, color }) {
+    return (
+      <Box sx={{
+        minWidth: 180,
+        minHeight: 160,
+        background: theme.surface,
+        borderBottom: `1px solid ${theme.border}`,
+        boxShadow: 3,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        p: 3,
+        mb: 2
+      }}>
+        {/* An icon representing the statistic */}
+        <Box sx={{ mb: 1 }}>{icon}</Box>
+        {/* The label of the statistic */}
+        <Typography variant="h6" sx={{ fontWeight: 700, color: '#c0caf5' }}>{label}</Typography>
+        {/* The value of the statistic */}
+        <Typography variant="h5" sx={{ fontWeight: 600, color: color || theme.primary, mt: 1 }}>{value}</Typography>
+        {/* The usernames of the users who have the minimum or maximum credit (for that specific stat only) */}
+        {usernames && usernames.length > 0 && (
+          <Typography variant="subtitle1" sx={{ fontStyle: 'italic', color: theme.textMuted, mt: 0.5, fontWeight: 500 }}>
+            ({usernames.join(', ')})
+          </Typography>
+        )}
+      </Box>
+    );
+  }
+  
+  // A single instance of a top products row, to be rendered in the page multiple times
+  function TopProductsRow({ title, products, color }) {
+    // Always show 5 slots
+    const filled = [...products];
+    while (filled.length < 5) filled.push(null);
+    return (
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, justifyContent: 'center' }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700, minWidth: 180, color: color, textAlign: 'right' }}>{title}</Typography>
+        {filled.map((item, idx) => {
+          if (!item) {
+            // Empty slot placeholder (when there are less than 5 top products)
+            return (
+              <Box key={idx} sx={{
+                minWidth: 140,
+                minHeight: 80,
+                background: theme.surface,
+                borderBottom: `1px solid ${theme.border}`,
+                boxShadow: 2,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                p: 2,
+                borderRadius: 2,
+                opacity: 0.3,
+              }} />
+            );
+          }
+          const { product, count } = item;
+          return (
+            <Box key={product.id} sx={{
+              minWidth: 140,
+              minHeight: 80,
+              background: theme.surface,
+              borderBottom: `1px solid ${theme.border}`,
+              boxShadow: 2,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              p: 2,
+              borderRadius: 2,
+            }}>
+              {/* Product image or placeholder */}
+              {product.image ? (
+                <img src={product.image} alt={product.name} style={{ width: 48, height: 48, objectFit: 'contain', marginBottom: 4, borderRadius: 8 }} />
+              ) : (
+                <Box sx={{ width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button?.placeholderBg || '#25293c' }}>
+                  <ShoppingCart size={28} color="#888" />
+                </Box>
+              )}
+              {/* Product name */}
+              <Typography variant="body1" sx={{ fontWeight: 600, color }}>{product.name}</Typography>
+              {/* Purchase count */}
+              <Typography variant="h6" sx={{ color: theme.primary, fontWeight: 700 }}>{count}</Typography>
+            </Box>
+          );
+        })}
+      </Box>
+    );
+  }
+
+  /******************************************************************************************/
+  /***** The Page itself ********/
   return (
     <Box sx={{ minHeight: '100vh', background: theme.background, color: theme.text, p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -81,95 +184,10 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
       </Box>
       <ActivityHeatmap data={dailyActivity} />
       <Divider sx={{ mb: 4, bgcolor: theme.surface2 }} />
-      <TopProductsRow title="Top 5 Drinks (30d)" products={topDrinks30} color={theme.secondary} />
-      <TopProductsRow title="Top 5 Snacks (30d)" products={topSnacks30} color={theme.secondary} />
-      <TopProductsRow title="Top 5 Drinks (All)" products={topDrinksAll} color={theme.secondary} />
-      <TopProductsRow title="Top 5 Snacks (All)" products={topSnacksAll} color={theme.secondary} />
-    </Box>
-  );
-}
-
-function StatCard({ icon, label, value, usernames, color }) {
-  return (
-    <Box sx={{
-      minWidth: 180,
-      minHeight: 160,
-      background: theme.surface,
-      borderBottom: `1px solid ${theme.border}`,
-      boxShadow: 3,
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      p: 3,
-      mb: 2
-    }}>
-      <Box sx={{ mb: 1 }}>{icon}</Box>
-      <Typography variant="h6" sx={{ fontWeight: 700, color: '#c0caf5' }}>{label}</Typography>
-      <Typography variant="h5" sx={{ fontWeight: 600, color: color || theme.primary, mt: 1 }}>{value}</Typography>
-      {usernames && usernames.length > 0 && (
-        <Typography variant="subtitle1" sx={{ fontStyle: 'italic', color: theme.textMuted, mt: 0.5, fontWeight: 500 }}>
-          ({usernames.join(', ')})
-        </Typography>
-      )}
-    </Box>
-  );
-}
-
-function TopProductsRow({ title, products, color }) {
-  // Always show 5 slots
-  const filled = [...products];
-  while (filled.length < 5) filled.push(null);
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, justifyContent: 'center' }}>
-      <Typography variant="subtitle1" sx={{ fontWeight: 700, minWidth: 180, color: color, textAlign: 'right' }}>{title}</Typography>
-      {filled.map((item, idx) => {
-        if (!item) {
-          // Empty slot
-          return (
-            <Box key={idx} sx={{
-              minWidth: 140,
-              minHeight: 80,
-              background: theme.surface,
-              borderBottom: `1px solid ${theme.border}`,
-              boxShadow: 2,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              p: 2,
-              borderRadius: 2,
-              opacity: 0.3,
-            }} />
-          );
-        }
-        const { product, count } = item;
-        return (
-          <Box key={product.id} sx={{
-            minWidth: 140,
-            minHeight: 80,
-            background: theme.surface,
-            borderBottom: `1px solid ${theme.border}`,
-            boxShadow: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            p: 2,
-            borderRadius: 2,
-          }}>
-            {product.image ? (
-              <img src={product.image} alt={product.name} style={{ width: 48, height: 48, objectFit: 'contain', marginBottom: 4, borderRadius: 8 }} />
-            ) : (
-              <Box sx={{ width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button?.placeholderBg || '#25293c' }}>
-                <ShoppingCart size={28} color="#888" />
-              </Box>
-            )}
-            <Typography variant="body1" sx={{ fontWeight: 600, color }}>{product.name}</Typography>
-            <Typography variant="h6" sx={{ color: color, fontWeight: 700 }}>{count}</Typography>
-          </Box>
-        );
-      })}
+      <TopProductsRow title="Top 5 Drinks (30d)" products={topDrinks30} color={theme.text} />
+      <TopProductsRow title="Top 5 Snacks (30d)" products={topSnacks30} color={theme.text} />
+      <TopProductsRow title="Top 5 Drinks (All)" products={topDrinksAll} color={theme.text} />
+      <TopProductsRow title="Top 5 Snacks (All)" products={topSnacksAll} color={theme.text} />
     </Box>
   );
 }

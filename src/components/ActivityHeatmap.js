@@ -64,6 +64,8 @@ export default function ActivityHeatmap({ data, onClickDay }) {
   const startDate = data[0]?.date;
   const endDate = data[data.length - 1]?.date;
 
+  /******************************************************************************************/
+  /***** The HTML itself ********/
   return (
     <div style={{ width: "100%", margin: "32px 0" }}>
       <activity-graph

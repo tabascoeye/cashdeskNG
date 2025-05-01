@@ -1,19 +1,28 @@
 import React, { useState } from "react";
+/** Material UI imports */
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
-import { ArrowLeft, Pencil, CirclePlus } from 'lucide-react';
 import TextField from "@mui/material/TextField";
+import InputAdornment from "@mui/material/InputAdornment";
 import DeleteIcon from "@mui/icons-material/Delete";
 import Divider from "@mui/material/Divider";
+/** Theme */
+import theme from "../theme";
+/** Icons from lucide (https://lucide.dev/) */
+import { ArrowLeft, Pencil, CirclePlus, Search } from 'lucide-react';
 
+/******************************************************************************************/
+/***** Function to create the Config page ********/ 
 export default function ConfigPage({ products, setProducts, onBack }) {
   const emptyProduct = { name: "", price: "", ean: "", category: "drinks", image: "" };
   const [newProduct, setNewProduct] = useState(emptyProduct);
   const [sortBy, setSortBy] = useState('name');
   const [sortDir, setSortDir] = useState('asc');
   const [editingId, setEditingId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
+  // Add or edit a product (when the input fields are submitted)
   const handleAddOrEdit = () => {
     if (!newProduct.name || !newProduct.price || !newProduct.ean) return;
     if (editingId) {
@@ -28,6 +37,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
     setEditingId(null);
   };
 
+  // Remove a product (trash icon/delete)
   const handleRemove = (id) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
     if (editingId === id) {
@@ -36,6 +46,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
     }
   };
 
+  // Handle row click to edit a product (taking over the data into the input fields)
   const handleRowClick = (prod) => {
     setNewProduct({
       name: prod.name,
@@ -46,7 +57,6 @@ export default function ConfigPage({ products, setProducts, onBack }) {
     });
     setEditingId(prod.id);
   };
-
 
   // Helper to check if form is not empty
   const isFormNotEmpty = () => {
@@ -61,6 +71,8 @@ export default function ConfigPage({ products, setProducts, onBack }) {
     }
   };
 
+  /******************************************************************************************/
+  /***** The Page itself ********/
   return (
     <Box sx={{ p: 2 }} onClick={handleOuterClick}>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -71,7 +83,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           Product Configuration
         </Typography>
       </Box>
-      <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
+      <Divider sx={{ mb: 4, bgcolor: theme.surface2 }} />
       <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
         <Box sx={{ display: "flex", gap: 3, flexWrap: 'wrap', bgcolor: 'background.paper', p: 3, borderRadius: 2, boxShadow: 2, mb: 4 }} onClick={e => e.stopPropagation()}>
           <TextField
@@ -119,7 +131,24 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           </IconButton>
         </Box>
       </Box>
-      <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
+      <Divider sx={{ mb: 4, bgcolor: theme.surface2 }} />
+      <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+        <TextField
+          variant="outlined"
+          size="small"
+          placeholder="Search products..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          sx={{ width: 300, bgcolor: theme.surface, borderRadius: 2 }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <Search sx={{ color: theme.textMuted }} />
+              </InputAdornment>
+            ),
+          }}
+        />
+      </Box>
       <Box sx={{ borderRadius: 2, bgcolor: 'background.paper', p: 3, boxShadow: 2, maxWidth: 1100, mx: 'auto', minWidth: 800, overflowX: 'auto' }} onClick={e => e.stopPropagation()}>
         <Box sx={{ display: 'flex', fontWeight: 700, color: 'text.secondary', mb: 2, pb: 2, borderBottom: '1px solid #313244', userSelect: 'none', gap: 3, minHeight: 48 }}>
           <Box sx={{ width: 48, textAlign: 'center', display: 'flex', alignItems: 'center', height: 48 }}>Image</Box>
@@ -144,19 +173,30 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           <Box sx={{ width: 90, textAlign: 'center', display: 'flex', alignItems: 'center', height: 48 }}>Category</Box>
           <Box sx={{ width: 40 }}></Box>
         </Box>
-        {products.slice().sort((a, b) => {
-          let valA = a[sortBy];
-          let valB = b[sortBy];
-          if (sortBy === 'price') {
-            valA = parseFloat(valA);
-            valB = parseFloat(valB);
-          }
-          if (valA === undefined) return 1;
-          if (valB === undefined) return -1;
-          if (valA < valB) return sortDir === 'asc' ? -1 : 1;
-          if (valA > valB) return sortDir === 'asc' ? 1 : -1;
-          return 0;
-        }).map((prod) => (
+        {products
+          .filter(prod => {
+            if (!searchQuery) return true;
+            const query = searchQuery.toLowerCase();
+            const nameMatch = prod.name?.toLowerCase().includes(query);
+            const eanMatch = Array.isArray(prod.ean) 
+              ? prod.ean.some(e => e?.toLowerCase().includes(query))
+              : prod.ean?.toLowerCase().includes(query);
+            const categoryMatch = prod.category?.toLowerCase().includes(query);
+            return nameMatch || eanMatch || categoryMatch;
+          })
+          .slice().sort((a, b) => {
+            let valA = a[sortBy];
+            let valB = b[sortBy];
+            if (sortBy === 'price') {
+              valA = parseFloat(valA);
+              valB = parseFloat(valB);
+            }
+            if (valA === undefined) return 1;
+            if (valB === undefined) return -1;
+            if (valA < valB) return sortDir === 'asc' ? -1 : 1;
+            if (valA > valB) return sortDir === 'asc' ? 1 : -1;
+            return 0;
+          }).map((prod) => (
           <Box key={prod.id} sx={{ display: 'flex', alignItems: 'center', gap: 3, py: 2, borderBottom: '1px solid #232634', '&:last-child': { borderBottom: 'none' }, minHeight: 56, cursor: 'pointer', background: editingId === prod.id ? 'rgba(100, 150, 255, 0.06)' : 'none', transition: 'background 0.2s' }} onClick={() => handleRowClick(prod)}>
             <Box sx={{ width: 48, textAlign: 'center' }}>
               {prod.image ? <img src={prod.image} alt={prod.name} style={{ width: 32, height: 32, objectFit: 'contain', borderRadius: 6 }} /> : null}
@@ -179,7 +219,7 @@ export default function ConfigPage({ products, setProducts, onBack }) {
           </Box>
         ))}
       </Box>
-      <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
+      <Divider sx={{ mb: 4, bgcolor: theme.surface2 }} />
     </Box>
   );
 }
