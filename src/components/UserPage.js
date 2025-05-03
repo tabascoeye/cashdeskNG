@@ -8,6 +8,12 @@ import TextField from "@mui/material/TextField";
 import Divider from "@mui/material/Divider";
 import CircularProgress from "@mui/material/CircularProgress";
 import theme from "../theme";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Avatar from "@mui/material/Avatar";
+import Settings from "@mui/icons-material/Settings";
 
 import { TOP_UP_SOUNDS, REMOVE_SOUNDS, ERROR_SOUNDS } from "../sounds";
 import api from "../services/api";
@@ -24,6 +30,7 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
   const audioRef = useRef(null);
   const barcodeInputRef = useRef(null);
   const inactivityTimerRef = useRef(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // Reset inactivity timer whenever there's user activity
   const resetInactivityTimer = () => {
@@ -44,7 +51,7 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
     resetInactivityTimer();
     
     // Set up event listeners for user activity
-    const activityEvents = ['mousedown', 'keydown', 'touchstart', 'click'];
+    const activityEvents = ['mousedown', 'keydown', 'touchstart', 'click', 'scroll'];
     const handleUserActivity = () => resetInactivityTimer();
     
     activityEvents.forEach(event => {
@@ -99,7 +106,7 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
       // Update local user state
       setUsers((users) =>
         users.map((u) =>
-          u.id === user.id ? response.data.user : u
+          u.id === user.id ? { ...u, ...response.data.user } : u
         )
       );
       
@@ -241,85 +248,110 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
        onChange={() => {}}
        aria-label="barcode-input"
       />
-      <IconButton onClick={() => setSelectedUser(null)}>
-        <ArrowLeft />
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+        <IconButton onClick={() => setSelectedUser(null)} sx={{ mr: 1 }}>
+          <ArrowLeft size={24} />
         </IconButton>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-            <TextField
-              label="Username"
-              value={editName}
-         onChange={(e) => setEditName(e.target.value)}
-         onBlur={handleSaveName}
-         onKeyDown={(e) => {
-            if (e.key === "Enter") handleSaveName();
-          }}
-         sx={{ width: 180 }}
-            />
-            <TextField
-          label="Avatar PNG URL"
-              value={editAvatar}
-         onChange={(e) => setEditAvatar(e.target.value)}
-         onBlur={handleSaveAvatar}
-         onKeyDown={(e) => {
-            if (e.key === "Enter") handleSaveAvatar();
-          }}
-         sx={{ width: 220 }}
-         placeholder="https://.../avatar.png"
+        <Box sx={{ flex: 1 }} />
+        <IconButton onClick={() => setSettingsOpen(true)}>
+          <Settings />
+        </IconButton>
+      </Box>
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
+        <Avatar
+          src={user.avatarUrl}
+          alt={user.username}
+          sx={{ width: 80, height: 80, border: '3px solid', borderColor: 'primary.main', mb: 2 }}
         />
-            <TextField
-              select
-          label="Top-up Sound"
-              value={editTopUpSound}
-         onChange={e => {
-            setEditTopUpSound(e.target.value);
-            handleSaveTopUpSound(e.target.value);
-            setTimeout(() => {
-              if (audioRef.current) {
-                audioRef.current.src = e.target.value;
-                audioRef.current.currentTime = 0;
-                audioRef.current.play();
-              }
-           }, 100);
-          }}
-         sx={{ width: 220 }}
-              SelectProps={{ native: true }}
-            >
-          {TOP_UP_SOUNDS.map(opt => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </TextField>
-            <TextField
-              select
-          label="Remove Sound"
-              value={editRemoveSound}
-         onChange={e => {
-            setEditRemoveSound(e.target.value);
-            handleSaveRemoveSound(e.target.value);
-            setTimeout(() => {
-              if (audioRef.current) {
-                audioRef.current.src = e.target.value;
-                audioRef.current.currentTime = 0;
-                audioRef.current.play();
-              }
-           }, 100);
-          }}
-         sx={{ width: 220 }}
-              SelectProps={{ native: true }}
-            >
-          {REMOVE_SOUNDS.map(opt => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </TextField>
+        <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main', textAlign: 'center' }}>
+          {user.username}
+        </Typography>
         <Typography
-          variant="h5"
+          variant="h3"
           sx={{
             color: user.credit < 0 ? theme.userCreditNegative : theme.userCreditPositive,
-            fontWeight: 700,
+            fontWeight: 800,
+            mt: 1,
+            textAlign: 'center',
           }}
-       >
+        >
           {user.credit.toFixed(2)} €
         </Typography>
-          </Box>
+      </Box>
+      <Dialog open={settingsOpen} onClose={() => setSettingsOpen(false)}>
+        <DialogTitle>User Settings</DialogTitle>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 350 }}>
+          <Box sx={{ pt: 1 }} />
+          <TextField
+            label="Username"
+            value={editName}
+            onChange={(e) => setEditName(e.target.value)}
+            onBlur={handleSaveName}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSaveName();
+            }}
+            sx={{ width: '100%' }}
+          />
+          <TextField
+            label="Avatar PNG URL"
+            value={editAvatar}
+            onChange={(e) => setEditAvatar(e.target.value)}
+            onBlur={handleSaveAvatar}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSaveAvatar();
+            }}
+            sx={{ width: '100%' }}
+            placeholder="https://.../avatar.png"
+          />
+          <TextField
+            select
+            label="Top-up Sound"
+            value={editTopUpSound}
+            onChange={e => {
+              setEditTopUpSound(e.target.value);
+              handleSaveTopUpSound(e.target.value);
+              setTimeout(() => {
+                if (audioRef.current) {
+                  audioRef.current.src = e.target.value;
+                  audioRef.current.currentTime = 0;
+                  audioRef.current.play();
+                }
+              }, 100);
+            }}
+            sx={{ width: '100%' }}
+            SelectProps={{ native: true }}
+          >
+            {TOP_UP_SOUNDS.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </TextField>
+          <TextField
+            select
+            label="Remove Sound"
+            value={editRemoveSound}
+            onChange={e => {
+              setEditRemoveSound(e.target.value);
+              handleSaveRemoveSound(e.target.value);
+              setTimeout(() => {
+                if (audioRef.current) {
+                  audioRef.current.src = e.target.value;
+                  audioRef.current.currentTime = 0;
+                  audioRef.current.play();
+                }
+              }, 100);
+            }}
+            sx={{ width: '100%' }}
+            SelectProps={{ native: true }}
+          >
+            {REMOVE_SOUNDS.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </TextField>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setSettingsOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
       <Divider sx={{ mb: 4, bgcolor: '#414868' }} />
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2, justifyContent: 'center' }}>
         {amounts.map((amt) => (
