@@ -102,7 +102,6 @@ export default function UserGrid({ users, setSelectedUser }) {
                   {user.avatarUrl ? (
                     <img
                       src={user.avatarUrl}
-                      alt="avatar"
                       width={96}
                       height={96}
                       style={{
@@ -115,7 +114,7 @@ export default function UserGrid({ users, setSelectedUser }) {
                     />
                   ) : null}
                 </Box>
-                <Box sx={{ fontSize: 28, fontWeight: 600 }}>{user.username}</Box>
+                <Box sx={{ fontSize: 23, fontWeight: 600 }}>{user.username}</Box>
                 <Box sx={{ fontSize: 24, color: user.credit < 0 ? theme.userCreditNegative : theme.userCreditPositive, fontWeight: 500 }}>
                   {user.credit.toFixed(2)} €
                 </Box>
