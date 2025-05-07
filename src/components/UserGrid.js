@@ -7,37 +7,7 @@ import theme from "../theme";
 import { useRef, useEffect, useState } from "react";
 
 export default function UserGrid({ users, setSelectedUser }) {
-  const barcodeInputRef = useRef(null);
-  const [barcode, setBarcode] = useState("");
 
-  useEffect(() => {
-    // Focus the hidden input on mount
-    if (barcodeInputRef.current) {
-      barcodeInputRef.current.focus();
-    }
-  }, []);
-
-  const handleBarcodeInput = (e) => {
-    if (e.key === "Enter" && barcode.length > 0) {
-      // Check for delta and username match
-      if (barcode.startsWith("∆")) {
-        const username = barcode.slice(1);
-        const user = users.find(u => u && u.username === username);
-        if (user) {
-          setSelectedUser(user.id);
-          setBarcode("");
-          return;
-        }
-      }
-      setBarcode(""); // Reset if not matched
-    } else if (/^[a-zA-Z0-9]$/.test(e.key)) {
-      setBarcode((prev) => prev + e.key);
-    } else if (e.key === "Backspace") {
-      setBarcode((prev) => prev.slice(0, -1));
-    }
-  };
-
-  // Filter out invalid users
   const validUsers = users.filter(user => (
     user && 
     user.id !== undefined && 
@@ -47,15 +17,6 @@ export default function UserGrid({ users, setSelectedUser }) {
 
   return (
     <>
-      <input
-        ref={barcodeInputRef}
-        style={{ position: "absolute", opacity: 0, pointerEvents: "none" }}
-        tabIndex={-1}
-        value={barcode}
-        onKeyDown={handleBarcodeInput}
-        onChange={() => {}}
-        aria-label="barcode-input"
-      />
       <Box sx={{ mx: { xs: 1, sm: 2, md: 5, lg: 8 }, my: 2 }}>
         <Grid
           container

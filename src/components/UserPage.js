@@ -28,7 +28,6 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
   const [editRemoveSound, setEditRemoveSound] = useState(user.removeSound || REMOVE_SOUNDS[0].value);
   const [barcode, setBarcode] = useState("");
   const audioRef = useRef(null);
-  const barcodeInputRef = useRef(null);
   const inactivityTimerRef = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -44,21 +43,64 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
   };
 
   useEffect(() => {
-    // Focus hidden barcode input
-    if (barcodeInputRef.current) barcodeInputRef.current.focus();
-    
-    // Set up initial inactivity timer
     resetInactivityTimer();
-    
-    // Set up event listeners for user activity
-    const activityEvents = ['mousedown', 'keydown', 'touchstart', 'click', 'scroll'];
+
     const handleUserActivity = () => resetInactivityTimer();
-    
+    const activityEvents = ['mousedown', 'touchstart', 'click', 'scroll'];
     activityEvents.forEach(event => {
       document.addEventListener(event, handleUserActivity);
     });
-    
-    // Clean up event listeners and timer on unmount
+
+    const handleKeyDown = (e) => {
+      resetInactivityTimer();
+
+      const activeElement = document.activeElement;
+      if (activeElement && (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA' || activeElement.isContentEditable)) {
+        if (e.key === "Backspace" || e.key === "Enter") return;
+        if (e.key.length === 1) return; 
+      }
+      if (settingsOpen) return;
+
+      if (e.key === "Enter") {
+        if (barcode.length > 0) {
+          const normalizedBarcode = barcode.startsWith('∆') ? barcode.slice(1) : barcode;
+          if (normalizedBarcode.toLowerCase() === "back") {
+            setSelectedUser(null);
+            setBarcode("");
+            return;
+          }
+          const prod = products.find(p => 
+            (typeof p.ean === 'string' && p.ean === normalizedBarcode) || 
+            (Array.isArray(p.ean) && p.ean.includes(normalizedBarcode))
+          );
+          if (prod) {
+            handleProduct(prod);
+            setBarcode("");
+          } else {
+            showToast("No product with this EAN code", "warning");
+            const errSound = ERROR_SOUNDS[Math.floor(Math.random() * ERROR_SOUNDS.length)];
+            if (audioRef.current) {
+              audioRef.current.src = errSound;
+              audioRef.current.currentTime = 0;
+              audioRef.current.play();
+            }
+            setBarcode("");
+          }
+        }
+      } else if (/^[a-zA-Z0-9]$/.test(e.key)) {
+        setBarcode(prev => prev + e.key);
+      } else if (e.key === "Backspace") {
+        setBarcode(prev => prev.slice(0, -1));
+      } else if (e.key.startsWith('∆')) { 
+        setBarcode(prev => prev + e.key); 
+      }
+      if (e.key === "Enter" && barcode.length > 0) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
     return () => {
       if (inactivityTimerRef.current) {
         clearTimeout(inactivityTimerRef.current);
@@ -66,8 +108,9 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
       activityEvents.forEach(event => {
         document.removeEventListener(event, handleUserActivity);
       });
+      document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [setSelectedUser]);
+  }, [setSelectedUser, products, barcode, showToast, settingsOpen]);
 
   const playSound = () => {
     if (audioRef.current) {
@@ -81,7 +124,6 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
     const newCredit = currentUser.credit + delta;
     
     if (newCredit < creditLimits.min || newCredit > creditLimits.max) {
-      // Play random error sound
       const errSound = ERROR_SOUNDS[Math.floor(Math.random() * ERROR_SOUNDS.length)];
       if (audioRef.current) {
         audioRef.current.src = errSound;
@@ -93,7 +135,6 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
     }
     
     try {
-      // Record transaction via API
       const { productId = null, type = null } = opts;
       const transactionType = type || (delta > 0 ? "topup" : "remove");
       
@@ -103,7 +144,6 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
         productId: typeof productId !== "undefined" ? productId : null
       });
       
-      // Update local user state
       setUsers((users) =>
         users.map((u) =>
           u.id === user.id ? { ...u, ...response.data.user } : u
@@ -112,7 +152,6 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
       
       if (action) showToast(action, "success");
       
-      // Play top-up or remove sound
       const soundToPlay = delta > 0 ? (editTopUpSound || TOP_UP_SOUNDS[0].value) : (editRemoveSound || REMOVE_SOUNDS[0].value);
       if (audioRef.current) {
         audioRef.current.src = soundToPlay;
@@ -204,50 +243,9 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
     }
   };
 
-  // Barcode scanner input logic
-  const handleBarcodeInput = (e) => {
-    // Remove leading delta (∆) if present for all checks
-    const normalizedBarcode = barcode.startsWith('∆') ? barcode.slice(1) : barcode;
-    if (e.key === "Enter" && normalizedBarcode.length > 0) {
-      if (normalizedBarcode.toLowerCase() === "back") {
-        setSelectedUser(null);
-        setBarcode("");
-        return;
-      }
-      const prod = products.find((p) => p.ean === normalizedBarcode);
-      if (prod) {
-        handleProduct(prod);
-        setBarcode("");
-      } else {
-        showToast("No product with this EAN code", "warning");
-        // Play random error sound
-        const errSound = ERROR_SOUNDS[Math.floor(Math.random() * ERROR_SOUNDS.length)];
-        if (audioRef.current) {
-          audioRef.current.src = errSound;
-          audioRef.current.currentTime = 0;
-          audioRef.current.play();
-        }
-        setBarcode("");
-      }
-   } else if (/^[a-zA-Z0-9]$/.test(e.key)) {
-      setBarcode((prev) => prev + e.key);
-    } else if (e.key === "Backspace") {
-      setBarcode((prev) => prev.slice(0, -1));
-    }
- };
-
   return (
     <Box sx={{ p: 2 }}>
       <audio ref={audioRef} src={user.soundUrl || "/kaching.mp3"} preload="auto" />
-      <input
-        ref={barcodeInputRef}
-       style={{ position: "absolute", opacity: 0, pointerEvents: "none" }}
-       tabIndex={-1}
-       value={barcode}
-       onKeyDown={handleBarcodeInput}
-       onChange={() => {}}
-       aria-label="barcode-input"
-      />
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
         <IconButton onClick={() => setSelectedUser(null)} sx={{ mr: 1 }}>
           <ArrowLeft size={24} />
@@ -408,20 +406,20 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
               '&:hover': {
                 backgroundColor: theme.button.outlinedHoverBg,
                 border: theme.button.outlinedHoverBorder === 'none' ? 'none' : undefined,
-borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button.outlinedHoverBorder,
+                borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button.outlinedHoverBorder,
                 color: theme.button.outlinedText,
               }
             }}
             onClick={() => handleProduct(prod)}
           >
             {prod.image ? (
-  <img src={prod.image} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
-) : (
-  <Box sx={{ width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button.placeholderBg || '#25293c' }}>
-    <ShoppingCart size={32} color="#888" />
-  </Box>
-)}
-{prod.name} <br />
+              <img src={prod.image} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
+            ) : (
+              <Box sx={{ width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button.placeholderBg || '#25293c' }}>
+                <ShoppingCart size={32} color="#888" />
+              </Box>
+            )}
+            {prod.name} <br />
             <span style={{ fontWeight: 400, fontSize: 18 }}>{prod.price.toFixed(2)}€</span>
           </Button>
         ))}
@@ -455,25 +453,25 @@ borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button
               '&:hover': {
                 backgroundColor: theme.button.outlinedHoverBg,
                 border: theme.button.outlinedHoverBorder === 'none' ? 'none' : undefined,
-borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button.outlinedHoverBorder,
+                borderColor: theme.button.outlinedHoverBorder === 'none' ? 'none' : theme.button.outlinedHoverBorder,
                 color: theme.button.outlinedText,
               }
             }}
             onClick={() => handleProduct(prod)}
           >
             {prod.image ? (
-  <img src={prod.image} alt={prod.name} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
-) : (
-  <Box sx={{ width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button.placeholderBg || '#25293c' }}>
-    <ShoppingCart size={32} color="#888" />
-  </Box>
-)}
-{prod.name} <br />
+              <img src={prod.image} alt={prod.name} style={{ width: 64, height: 64, objectFit: 'contain', marginBottom: 8, borderRadius: 8 }} />
+            ) : (
+              <Box sx={{ width: 64, height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button.placeholderBg || '#25293c' }}>
+                <ShoppingCart size={32} color="#888" />
+              </Box>
+            )}
+            {prod.name} <br />
             <span style={{ fontWeight: 400, fontSize: 18 }}>{prod.price.toFixed(2)}€</span>
           </Button>
         ))}
       </Box>
 
-  </Box>
+    </Box>
   );
 }
