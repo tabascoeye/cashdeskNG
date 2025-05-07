@@ -23,9 +23,9 @@ Well, requirements. Here is a table of features we need/want at RaumZeitLabor vs
 
 ### How?
 
-The front-end uses React and Material-UI
+The front-end uses React 10 and Material-UI v5
 
-The back-end uses Express, SQLite3, and Node.js
+The back-end uses ExpressJS and SQLite3
 
 ### Quick Start
 
@@ -39,6 +39,12 @@ The back-end uses Express, SQLite3, and Node.js
 
    ```bash
    npm run init-db
+   ```
+
+2a. (optional) import old DB from a fnordcredit instance:
+
+   ```bash
+   node server/scripts/convert_old_to_cashdeskng.js example.db server/db/data/cashdeskng.db
    ```
 
 3. Start both backend and frontend (development mode):
