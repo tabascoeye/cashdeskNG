@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Fab from "@mui/material/Fab";
@@ -7,6 +7,7 @@ import AddIcon from "@mui/icons-material/Add";
 import CircularProgress from "@mui/material/CircularProgress";
 import UserGrid from "./UserGrid";
 import TopBar from "./TopBar";
+import FullscreenButton from "./FullscreenButton";
 import api from "../services/api";
 
 export default function MainPage({ users, setUsers, setSelectedUser, creditLimits, onConfig, onStats, products, loading }) {
@@ -66,8 +67,8 @@ export default function MainPage({ users, setUsers, setSelectedUser, creditLimit
             onStats={onStats}
           />
         </Box>
-
       </Box>
+      <FullscreenButton />
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', my: 4 }}>
           <CircularProgress />
