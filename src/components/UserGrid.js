@@ -15,13 +15,17 @@ export default function UserGrid({ users, setSelectedUser }) {
     user.credit !== undefined
   ));
 
+  // Calculate button size dynamically based on container width
+  const buttonSize = 180; // Reduced from 224 to fit more buttons
+  const avatarSize = 80; // Reduced from 96 to match smaller button size
+
   return (
     <>
-      <Box sx={{ mx: { xs: 1, sm: 2, md: 5, lg: 8 }, my: 2 }}>
+      <Box sx={{ mx: { xs: 0.5, sm: 1, md: 2, lg: 3 }, my: 1 }}>
         <Grid
           container
-          spacing={{ xs: 2, sm: 3, md: 4 }}
-          justifyContent="center"
+          spacing={{ xs: 1.5, sm: 2, md: 2.5 }}
+          justifyContent="flex-start"
           alignItems="center"
           wrap="wrap"
         >
@@ -29,27 +33,32 @@ export default function UserGrid({ users, setSelectedUser }) {
             <Grid
               item
               key={user.id}
-              xs={12} sm={6} md={4} lg={3} xl={2}
-              sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+              xs={6} sm={4} md={3} lg={2} xl={1.7}
+              sx={{ 
+                display: 'flex', 
+                justifyContent: 'center', 
+                alignItems: 'center',
+                p: 0.5
+              }}
             >
               <Button
                 fullWidth
                 variant="contained"
                 sx={{
-                  minHeight: 224,
-                  minWidth: 224,
-                  width: 224,
-                  height: 224,
+                  minHeight: buttonSize,
+                  minWidth: buttonSize,
+                  width: '100%',
+                  height: buttonSize,
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "center",
                   alignItems: "center",
                   textTransform: "none",
                   fontWeight: 600,
-                  fontSize: 32,
+                  fontSize: 24,
                   lineHeight: 1.2,
                   whiteSpace: "normal",
-                  p: 4,
+                  p: 2,
                   bgcolor: theme.button.primaryBg,
                   color: theme.button.primaryText,
                   boxShadow: theme.button.primaryShadow,
@@ -59,12 +68,12 @@ export default function UserGrid({ users, setSelectedUser }) {
                 }}
                 onClick={() => setSelectedUser(user.id)}
               >
-                <Box sx={{ mb: 1, height: 96, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Box sx={{ mb: 1, height: avatarSize, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {user.avatarUrl ? (
                     <img
                       src={user.avatarUrl}
-                      width={96}
-                      height={96}
+                      width={avatarSize}
+                      height={avatarSize}
                       style={{
                         display: 'block',
                         margin: '0 auto',
@@ -75,8 +84,10 @@ export default function UserGrid({ users, setSelectedUser }) {
                     />
                   ) : null}
                 </Box>
-                <Box sx={{ fontSize: 23, fontWeight: 600 }}>{user.username}</Box>
-                <Box sx={{ fontSize: 24, color: user.credit < 0 ? theme.userCreditNegative : theme.userCreditPositive, fontWeight: 500 }}>
+                <Box sx={{ fontSize: 20, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%' }}>
+                  {user.username}
+                </Box>
+                <Box sx={{ fontSize: 20, color: user.credit < 0 ? theme.userCreditNegative : theme.userCreditPositive, fontWeight: 500 }}>
                   {user.credit.toFixed(2)} €
                 </Box>
               </Button>
