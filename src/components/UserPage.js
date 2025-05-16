@@ -27,6 +27,7 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
   const [editTopUpSound, setEditTopUpSound] = useState(user.topUpSound || TOP_UP_SOUNDS[0].value);
   const [editRemoveSound, setEditRemoveSound] = useState(user.removeSound || REMOVE_SOUNDS[0].value);
   const [barcode, setBarcode] = useState("");
+  const [scanMode, setScanMode] = useState('off'); // 'off', 'entering', 'on'
   const audioRef = useRef(null);
   const inactivityTimerRef = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -53,53 +54,112 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
 
     const handleKeyDown = (e) => {
       resetInactivityTimer();
-
-      const activeElement = document.activeElement;
-      if (activeElement && (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA' || activeElement.isContentEditable)) {
-        if (e.key === "Backspace" || e.key === "Enter") return;
-        if (e.key.length === 1) return; 
-      }
-      if (settingsOpen) return;
-
-      if (e.key === "Enter") {
-        if (barcode.length > 0) {
-          const normalizedBarcode = barcode.startsWith('∆') ? barcode.slice(1) : barcode;
-          if (normalizedBarcode.toLowerCase() === "back") {
-            setSelectedUser(null);
-            setBarcode("");
-            return;
-          }
-          const prod = products.find(p => 
-            (typeof p.ean === 'string' && p.ean === normalizedBarcode) || 
-            (Array.isArray(p.ean) && p.ean.includes(normalizedBarcode))
-          );
-          if (prod) {
-            handleProduct(prod);
-            setBarcode("");
-          } else {
-            showToast("No product with this EAN code", "warning");
-            const errSound = ERROR_SOUNDS[Math.floor(Math.random() * ERROR_SOUNDS.length)];
-            if (audioRef.current) {
-              audioRef.current.src = errSound;
-              audioRef.current.currentTime = 0;
-              audioRef.current.play();
-            }
-            setBarcode("");
-          }
+      // If focus is on an input, textarea, or contentEditable, only proceed if Alt key is pressed for starting scan mode.
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) {
+        if (e.key !== "Alt" && scanMode === 'off') { // Allow Alt to initiate scanning even from inputs
+          // For other keys, if not in scanning mode, let the input handle it.
+          // If already in scanning mode ('entering' or 'on'), we want to capture those keys.
+           if (scanMode !== 'entering' && scanMode !== 'on') return;
         }
-      } else if (/^[a-zA-Z0-9]$/.test(e.key)) {
-        setBarcode(prev => prev + e.key);
-      } else if (e.key === "Backspace") {
-        setBarcode(prev => prev.slice(0, -1));
-      } else if (e.key.startsWith('∆')) { 
-        setBarcode(prev => prev + e.key); 
       }
-      if (e.key === "Enter" && barcode.length > 0) {
+      if (settingsOpen && e.key !== "Escape") return; // Allow Escape to close settings dialog
+
+      // State machine for barcode scanning
+
+      // Handle direct '∆' input (e.g., from macOS interpreting Alt+K)
+      if (e.key === '∆' && scanMode === 'off') {
         e.preventDefault();
+        
+        setScanMode('on');
+        setBarcode('');
+        if (e.target && typeof e.target.blur === 'function') {
+          e.target.blur();
+        }
+        return; // Directly enter 'on' mode, skip 'Alt' key check below
+      }
+
+      if (e.key === "Alt") {
+        e.preventDefault();
+        
+        setScanMode("entering");
+        setBarcode(""); // Clear barcode when Alt is pressed
+        return;
+      }
+
+      if (scanMode === "entering") {
+        
+        if (e.key.toLowerCase() === 'k' || e.key === '∆') { // Accept 'k' or '∆' to transition to 'on'
+          e.preventDefault();
+          const triggerKey = e.key.toLowerCase() === 'k' ? 'k' : '∆';
+          
+          setScanMode("on");
+          setBarcode(""); // Clear barcode again, just in case
+          if (e.target && typeof e.target.blur === 'function') {
+            e.target.blur();
+          }
+        } else if (e.key !== "Alt") { // Any other key pressed while waiting for 'k'/'∆' (and not another Alt press)
+          
+          setScanMode("off");
+          // Do not return, allow other global key handlers if any, though unlikely here
+        }
+        return; // Consume the key event if we were in 'entering' mode
+      }
+
+      if (scanMode === "on") {
+        
+        e.preventDefault(); // Prevent default for all keys while actively scanning
+
+        if (e.key === "Enter") {
+          
+          if (barcode.length > 0) {
+            if (barcode.toLowerCase() === "back") {
+              setSelectedUser(null);
+            } else {
+              const prod = products.find(p =>
+                (typeof p.ean === 'string' && p.ean === barcode) ||
+                (Array.isArray(p.ean) && p.ean.includes(barcode))
+              );
+              if (prod) {
+                handleProduct(prod);
+              } else {
+                showToast("No product with this EAN code", "warning");
+                const errSound = ERROR_SOUNDS[Math.floor(Math.random() * ERROR_SOUNDS.length)];
+                if (audioRef.current) {
+                  audioRef.current.src = errSound;
+                  audioRef.current.currentTime = 0;
+                  audioRef.current.play();
+                }
+              }
+            }
+          }
+          setScanMode("off");
+          setBarcode("");
+          
+        } else if (e.key === "Escape") {
+          
+          setScanMode("off");
+          setBarcode("");
+        } else if (/^[a-zA-Z0-9]$/.test(e.key)) { // Accumulate alphanumeric chars
+          const newBarcode = barcode + e.key;
+          
+          if (newBarcode.length > 100) {
+            showToast("Barcode too long. Cleared.", "warning");
+            setBarcode("");
+            setScanMode("off"); // Reset mode if barcode gets too long
+            
+          } else {
+            setBarcode(newBarcode);
+          }
+        } else {
+          // Potentially ignore other keys like Shift, Control or non-alphanumeric
+          // Or, if the old app included them (e.key.toLowerCase() !== "shift"), adjust the regex above.
+          // For now, only strict alphanumeric for typical EANs.
+        }
+        return; // Crucial: if in 'on' mode, no other general key logic should run after this point
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       if (inactivityTimerRef.current) {
@@ -108,12 +168,15 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
       activityEvents.forEach(event => {
         document.removeEventListener(event, handleUserActivity);
       });
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      // No altKTimerRef to clear anymore
     };
-  }, [setSelectedUser, products, barcode, showToast, settingsOpen]);
+  }, [setSelectedUser, products, barcode, showToast, settingsOpen, scanMode]); // Added scanMode to dependencies
 
   const playSound = () => {
+    const selectedSound = TOP_UP_SOUNDS.find(s => s.value === user.topUpSound) || REMOVE_SOUNDS.find(s => s.value === user.removeSound);
     if (audioRef.current) {
+      audioRef.current.src = selectedSound.value;
       audioRef.current.currentTime = 0;
       audioRef.current.play();
     }
