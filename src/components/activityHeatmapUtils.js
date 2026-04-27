@@ -1,13 +1,18 @@
 // Utility to aggregate transactions into daily stats for the activity heatmap
-// Returns: [{ date: 'YYYY-MM-DD', purchases, topups, removes }]
+// Returns: [{ date, purchaseCount, purchaseValue, topups, removes }]
 export function aggregateTransactionsByDay(transactions) {
   const days = {};
   transactions.forEach(t => {
     if (!t.timestamp) return; // Skip invalid timestamps
     
     const date = new Date(t.timestamp).toISOString().slice(0, 10); // YYYY-MM-DD
-    if (!days[date]) days[date] = { date, purchases: 0, topups: 0, removes: 0 };
-    if (t.type === 'purchase') days[date].purchases += 1;
+    if (!days[date]) {
+      days[date] = { date, purchaseCount: 0, purchaseValue: 0, topups: 0, removes: 0 };
+    }
+    if (t.type === 'purchase') {
+      days[date].purchaseCount += 1;
+      days[date].purchaseValue += Math.abs(t.creditDelta || 0);
+    }
     if (t.type === 'topup') days[date].topups += t.creditDelta || 0;
     if (t.type === 'remove') days[date].removes += Math.abs(t.creditDelta || 0);
   });
@@ -27,7 +32,7 @@ export function aggregateTransactionsByDay(transactions) {
   let currentDate = new Date(startDate);
   while (currentDate <= endOfCurrentMonth) {
     const dateStr = currentDate.toISOString().slice(0, 10);
-    result.push(days[dateStr] || { date: dateStr, purchases: 0, topups: 0, removes: 0 });
+    result.push(days[dateStr] || { date: dateStr, purchaseCount: 0, purchaseValue: 0, topups: 0, removes: 0 });
     currentDate.setDate(currentDate.getDate() + 1);
   }
   return result;
@@ -38,12 +43,12 @@ export function formatActivityGraphData(transactions) {
   
   return dailyStats.map(day => {
     const creditAdded = day.topups;
-    const creditSubtracted = day.purchases + day.removes;
-    const totalActivity = day.purchases + (day.topups > 0 ? 1 : 0) + (day.removes > 0 ? 1 : 0);
+    const creditSubtracted = day.purchaseValue + day.removes;
+    const totalActivity = creditAdded + creditSubtracted;
     
     // Determine the activity type
     const hasTopups = day.topups > 0;
-    const hasPurchases = day.purchases > 0;
+    const hasPurchases = day.purchaseCount > 0;
     const hasRemoves = day.removes > 0;
     
     let activityType = 'none';
@@ -58,7 +63,8 @@ export function formatActivityGraphData(transactions) {
     return {
       date: day.date,
       topups: day.topups,
-      purchases: day.purchases,
+      purchaseCount: day.purchaseCount,
+      purchaseValue: day.purchaseValue,
       removes: day.removes,
       creditAdded,
       creditSubtracted,

@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from "react";
 import activityGraph from "@hsablonniere/activity-graph";
 /**
  * Props:
- *   data: Array of { date: 'YYYY-MM-DD', purchases: number, topups: number, removes: number }
+ *   data: Array of { date, purchaseCount, purchaseValue, topups, removes }
  */
 export default function ActivityHeatmap({ data }) {
   const graphRef = useRef(null);
@@ -14,7 +14,9 @@ export default function ActivityHeatmap({ data }) {
     // Find max activity for scaling intensity
     let maxActivity = 0;
     data.forEach(d => {
-      const totalActivity = d.purchases + (d.topups > 0 ? 1 : 0) + (d.removes > 0 ? 1 : 0);
+      const moneyIn = d.topups || 0;
+      const moneyOut = (d.purchaseValue || 0) + (d.removes || 0);
+      const totalActivity = moneyIn + moneyOut;
       if (totalActivity > maxActivity) maxActivity = totalActivity;
     });
     
@@ -23,9 +25,13 @@ export default function ActivityHeatmap({ data }) {
     data.forEach(d => {
       let parts = [];
       let title = '';
+      const moneyIn = d.topups || 0;
+      const purchaseValue = d.purchaseValue || 0;
+      const removeValue = d.removes || 0;
+      const moneyOut = purchaseValue + removeValue;
       
       // Skip days with no activity
-      if (d.topups === 0 && d.purchases === 0 && d.removes === 0) {
+      if (moneyIn === 0 && moneyOut === 0) {
         parts.push('neutral');
         title = `${d.date}: No activity`;
         graphData[d.date] = { title, parts };
@@ -33,14 +39,14 @@ export default function ActivityHeatmap({ data }) {
       }
       
       // Calculate activity intensity (1-4) for color saturation
-      const totalActivity = d.purchases + (d.topups > 0 ? 1 : 0) + (d.removes > 0 ? 1 : 0);
+      const totalActivity = moneyIn + moneyOut;
       const intensity = Math.max(1, Math.min(4, Math.ceil((totalActivity / (maxActivity || 1)) * 4)));
       
       // Determine color based on activity type
-      if ((d.purchases > 0 || d.removes > 0) && d.topups === 0) {
+      if (moneyOut > 0 && moneyIn === 0) {
         // Only purchases/removes - red
         parts.push(`red-${intensity}`);
-      } else if (d.topups > 0) {
+      } else if (moneyIn > 0) {
         // Any day with topups (with or without purchases) - green
         parts.push(`green-${intensity}`);
       }
@@ -49,26 +55,33 @@ export default function ActivityHeatmap({ data }) {
       let details = [];
       
       // Money in
-      if (d.topups > 0) {
-        details.push(`In: ${d.topups}€`);
+      if (moneyIn > 0) {
+        details.push(`In: ${moneyIn.toFixed(2)}€`);
       }
       
       // Money out (from purchases and removes)
-      const totalOut = d.removes;
-      if (totalOut > 0) {
-        details.push(`Out: ${totalOut}€`);
+      if (moneyOut > 0) {
+        details.push(`Out: ${moneyOut.toFixed(2)}€`);
+      }
+
+      if (purchaseValue > 0) {
+        details.push(`Purchases: ${purchaseValue.toFixed(2)}€`);
+      }
+
+      if (removeValue > 0) {
+        details.push(`Removals: ${removeValue.toFixed(2)}€`);
       }
       
       // Activity counts
       const activityCount = [];
-      if (d.purchases > 0) {
-        activityCount.push(`${d.purchases} purchase${d.purchases > 1 ? 's' : ''}`);
+      if (d.purchaseCount > 0) {
+        activityCount.push(`${d.purchaseCount} purchase${d.purchaseCount > 1 ? 's' : ''}`);
       }
-      if (d.topups > 0) {
-        activityCount.push(`${d.topups > 0 ? '1' : '0'} topup${d.topups > 1 ? 's' : ''}`);
+      if (moneyIn > 0) {
+        activityCount.push('topup');
       }
-      if (d.removes > 0) {
-        activityCount.push(`${d.removes > 0 ? '1' : '0'} removal${d.removes > 1 ? 's' : ''}`);
+      if (removeValue > 0) {
+        activityCount.push('removal');
       }
       
       if (activityCount.length > 0) {

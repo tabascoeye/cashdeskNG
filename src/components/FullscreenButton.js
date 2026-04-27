@@ -2,12 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { IconButton, Tooltip, useTheme } from '@mui/material';
 import { Fullscreen } from 'lucide-react';
 
+const getFullscreenElement = () =>
+  document.fullscreenElement ||
+  document.webkitFullscreenElement ||
+  document.mozFullScreenElement ||
+  document.msFullscreenElement;
+
 const FullscreenButton = () => {
   const theme = useTheme();
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(() => !!getFullscreenElement());
 
   const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
+    if (!getFullscreenElement()) {
       // Enter fullscreen
       document.documentElement.requestFullscreen().catch(err => {
         console.error(`Error attempting to enable fullscreen: ${err.message}`);
@@ -20,8 +26,10 @@ const FullscreenButton = () => {
 
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
+      setIsFullscreen(!!getFullscreenElement());
     };
+
+    handleFullscreenChange();
 
     // Listen for fullscreen change events
     document.addEventListener('fullscreenchange', handleFullscreenChange);

@@ -35,3 +35,6 @@ server/db/data/
 
 # my todo list
 TODO.txt
+
+# local Codex project memory
+PROJECT_MEMORY.md
