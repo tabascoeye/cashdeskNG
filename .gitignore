@@ -32,3 +32,6 @@ coverage/
 example.db*
 *.db
 server/db/data/
+
+# my todo list
+TODO.txt

@@ -4,6 +4,8 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import Divider from "@mui/material/Divider";
+import Grid from "@mui/material/Grid";
+import Container from "@mui/material/Container";
 /** Theme */
 import theme from "../theme";
 /** Icons from lucide (https://lucide.dev/) */
@@ -67,9 +69,9 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
   function StatCard({ icon, label, value, usernames, color }) {
     return (
       <Box sx={{
-        minWidth: 180,
-        minHeight: 160,
+        height: '100%',
         background: theme.surface,
+        borderRadius: 2,
         borderBottom: `1px solid ${theme.border}`,
         boxShadow: 3,
         display: 'flex',
@@ -77,7 +79,11 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
         alignItems: 'center',
         justifyContent: 'center',
         p: 3,
-        mb: 2
+        transition: 'transform 0.2s ease-in-out',
+        '&:hover': {
+          transform: 'translateY(-4px)',
+          boxShadow: 4
+        }
       }}>
         {/* An icon representing the statistic */}
         <Box sx={{ mb: 1 }}>{icon}</Box>
@@ -95,64 +101,61 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
     );
   }
   
-  // A single instance of a top products row, to be rendered in the page multiple times
-  function TopProductsRow({ title, products, color }) {
+  // A single instance of a product card, to be rendered in the grid
+  function ProductCard({ product, count }) {
+    return (
+      <Box sx={{
+        height: '100%',
+        background: theme.surface,
+        borderRadius: 2,
+        borderBottom: `1px solid ${theme.border}`,
+        boxShadow: 2,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        p: 2,
+        transition: 'transform 0.2s ease-in-out',
+        '&:hover': {
+          transform: 'translateY(-4px)',
+          boxShadow: 4
+        }
+      }}>
+        {/* Product image or placeholder */}
+        {product?.image ? (
+          <img src={product.image} alt={product.name} style={{ width: 48, height: 48, objectFit: 'contain', marginBottom: 4, borderRadius: 8 }} />
+        ) : (
+          <Box sx={{ width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button?.placeholderBg || '#25293c' }}>
+            <ShoppingCart size={28} color="#888" />
+          </Box>
+        )}
+        {/* Product name */}
+        <Typography variant="body1" sx={{ fontWeight: 600, textAlign: 'center', mb: 1 }}>{product?.name || 'N/A'}</Typography>
+        {/* Purchase count */}
+        <Typography variant="h6" sx={{ color: theme.primary, fontWeight: 700 }}>{count || ''}</Typography>
+      </Box>
+    );
+  }
+
+  // A section for top products category
+  function TopProductsSection({ title, products }) {
     // Always show 5 slots
     const filled = [...products];
     while (filled.length < 5) filled.push(null);
+    
     return (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, justifyContent: 'center' }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 700, minWidth: 180, color: color, textAlign: 'right' }}>{title}</Typography>
-        {filled.map((item, idx) => {
-          if (!item) {
-            // Empty slot placeholder (when there are less than 5 top products)
-            return (
-              <Box key={idx} sx={{
-                minWidth: 140,
-                minHeight: 80,
-                background: theme.surface,
-                borderBottom: `1px solid ${theme.border}`,
-                boxShadow: 2,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                p: 2,
-                borderRadius: 2,
-                opacity: 0.3,
-              }} />
-            );
-          }
-          const { product, count } = item;
-          return (
-            <Box key={product.id} sx={{
-              minWidth: 140,
-              minHeight: 80,
-              background: theme.surface,
-              borderBottom: `1px solid ${theme.border}`,
-              boxShadow: 2,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              p: 2,
-              borderRadius: 2,
-            }}>
-              {/* Product image or placeholder */}
-              {product.image ? (
-                <img src={product.image} alt={product.name} style={{ width: 48, height: 48, objectFit: 'contain', marginBottom: 4, borderRadius: 8 }} />
-              ) : (
-                <Box sx={{ width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 1, borderRadius: 2, bgcolor: theme.button?.placeholderBg || '#25293c' }}>
-                  <ShoppingCart size={28} color="#888" />
-                </Box>
-              )}
-              {/* Product name */}
-              <Typography variant="body1" sx={{ fontWeight: 600, color }}>{product.name}</Typography>
-              {/* Purchase count */}
-              <Typography variant="h6" sx={{ color: theme.primary, fontWeight: 700 }}>{count}</Typography>
-            </Box>
-          );
-        })}
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, color: theme.text }}>{title}</Typography>
+        <Grid container spacing={2}>
+          {filled.map((item, idx) => (
+            <Grid item xs={12} sm={6} md={2.4} key={item ? `product-${item.product.id}` : `empty-${idx}`}>
+              <ProductCard 
+                product={item ? item.product : null} 
+                count={item ? item.count : null} 
+              />
+            </Grid>
+          ))}
+        </Grid>
       </Box>
     );
   }
@@ -161,40 +164,81 @@ export default function StatsPage({ users = [], products = [], creditLimits = {}
   /***** The Page itself ********/
   return (
     <Box sx={{ minHeight: '100vh', background: theme.background, color: theme.text, p: 3 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-        <IconButton onClick={onBack} sx={{ mr: 1 }}>
-          <ArrowLeft size={24} />
-        </IconButton>
-        <Typography variant="h6" sx={{ fontWeight: 700, color: 'primary.main' }}>
-          Dashboard Statistics
-        </Typography>
-      </Box>
-      <Divider sx={{ mb: 4, bgcolor: theme.surface2 }} />
-      <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'center', mb: 6 }}>
-        <StatCard icon={<Users size={48} color={theme.secondary} />} label="Users" value={numUsers} />
-        <StatCard icon={<Users size={48} color="#89b4fa" />} label="Users Active (30d)" value={activeUsers30} />
-        <StatCard icon={<ShoppingCart size={48} color="#9ece6a" />} label="Products" value={numProducts} />
-        <StatCard icon={<CircleDollarSign size={48} color="#f7768e" />} label="Total Credit" value={totalCredit.toFixed(2) + ' €'} color={totalCredit >= 0 ? '#a6e3a1' : '#f38ba8'} />
-        <StatCard icon={<TrendingUp size={48} color="#e0af68" />} label="Avg. Credit" value={avgCredit.toFixed(2) + ' €'} color={avgCredit >= 0 ? '#a6e3a1' : '#f38ba8'} />
-        <StatCard icon={<TrendingDown size={48} color={theme.primary} />} label="Min Credit" value={minCredit.toFixed(2) + ' €'} color={minCredit >= 0 ? theme.highlight : theme.error} usernames={users.filter(u => (u.credit ?? 0) === minCredit).map(u => u.username)} />
-        <StatCard icon={<TrendingUp size={48} color={theme.secondary} />} label="Max Credit" value={maxCredit.toFixed(2) + ' €'} color={maxCredit >= 0 ? theme.highlight : theme.error} usernames={users.filter(u => (u.credit ?? 0) === maxCredit).map(u => u.username)} />
-        <StatCard icon={<CircleDollarSign size={48} color="#a6e3a1" />} label="Credit In (30d)" value={creditIn30.toFixed(2) + ' €'} color={theme.success} />
-        <StatCard icon={<CircleDollarSign size={48} color="#f7768e" />} label="Credit Out (30d)" value={creditOut30.toFixed(2) + ' €'} color={theme.error} />
-        <StatCard icon={<CircleDollarSign size={48} color="#e0af68" />} label="Credit Delta (30d)" value={creditDelta30.toFixed(2) + ' €'} color="#e0af68" />
-      </Box>
-      <Box sx={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        overflow: 'auto',
-        mb: 4 
-      }}>
-        <ActivityHeatmap data={dailyActivity} />
-      </Box>
-      <Divider sx={{ mb: 4, bgcolor: theme.surface2 }} />
-      <TopProductsRow title="Top 5 Drinks (30d)" products={topDrinks30} color={theme.text} />
-      <TopProductsRow title="Top 5 Snacks (30d)" products={topSnacks30} color={theme.text} />
-      <TopProductsRow title="Top 5 Drinks (All)" products={topDrinksAll} color={theme.text} />
-      <TopProductsRow title="Top 5 Snacks (All)" products={topSnacksAll} color={theme.text} />
+      <Container maxWidth="xl">
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <IconButton onClick={onBack} sx={{ mr: 1 }}>
+            <ArrowLeft size={24} />
+          </IconButton>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: 'primary.main' }}>
+            Dashboard Statistics
+          </Typography>
+        </Box>
+        <Divider sx={{ mb: 4, bgcolor: theme.surface2 }} />
+        
+        {/* Stats Cards */}
+        <Grid container spacing={3} sx={{ mb: 6 }}>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <StatCard icon={<Users size={48} color={theme.secondary} />} label="Users" value={numUsers} />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <StatCard icon={<Users size={48} color="#89b4fa" />} label="Users Active (30d)" value={activeUsers30} />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <StatCard icon={<ShoppingCart size={48} color="#9ece6a" />} label="Products" value={numProducts} />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <StatCard icon={<CircleDollarSign size={48} color="#f7768e" />} label="Total Credit" value={totalCredit.toFixed(2) + ' €'} color={totalCredit >= 0 ? '#a6e3a1' : '#f38ba8'} />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <StatCard icon={<TrendingUp size={48} color="#e0af68" />} label="Avg. Credit" value={avgCredit.toFixed(2) + ' €'} color={avgCredit >= 0 ? '#a6e3a1' : '#f38ba8'} />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <StatCard 
+              icon={<TrendingDown size={48} color={theme.primary} />} 
+              label="Min Credit" 
+              value={minCredit.toFixed(2) + ' €'} 
+              color={minCredit >= 0 ? theme.highlight : theme.error} 
+              usernames={users.filter(u => (u.credit ?? 0) === minCredit).map(u => u.username)} 
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <StatCard 
+              icon={<TrendingUp size={48} color={theme.secondary} />} 
+              label="Max Credit" 
+              value={maxCredit.toFixed(2) + ' €'} 
+              color={maxCredit >= 0 ? theme.highlight : theme.error} 
+              usernames={users.filter(u => (u.credit ?? 0) === maxCredit).map(u => u.username)} 
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <StatCard icon={<CircleDollarSign size={48} color="#a6e3a1" />} label="Credit In (30d)" value={creditIn30.toFixed(2) + ' €'} color={theme.success} />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <StatCard icon={<CircleDollarSign size={48} color="#f7768e" />} label="Credit Out (30d)" value={creditOut30.toFixed(2) + ' €'} color={theme.error} />
+          </Grid>
+          <Grid item xs={12} sm={6} md={4} lg={3}>
+            <StatCard icon={<CircleDollarSign size={48} color="#e0af68" />} label="Credit Delta (30d)" value={creditDelta30.toFixed(2) + ' €'} color="#e0af68" />
+          </Grid>
+        </Grid>
+        
+        {/* Activity Heatmap */}
+        <Box sx={{ 
+          display: 'flex', 
+          justifyContent: 'center', 
+          overflow: 'auto',
+          mb: 4 
+        }}>
+          <ActivityHeatmap data={dailyActivity} />
+        </Box>
+        
+        <Divider sx={{ mb: 4, bgcolor: theme.surface2 }} />
+        
+        {/* Top Products Sections */}
+        <TopProductsSection title="Top 5 Drinks (30d)" products={topDrinks30} />
+        <TopProductsSection title="Top 5 Snacks (30d)" products={topSnacks30} />
+        <TopProductsSection title="Top 5 Drinks (All)" products={topDrinksAll} />
+        <TopProductsSection title="Top 5 Snacks (All)" products={topSnacksAll} />
+      </Container>
     </Box>
   );
 }

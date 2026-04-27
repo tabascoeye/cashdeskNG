@@ -10,38 +10,72 @@ export default function ActivityHeatmap({ data }) {
   // Map daily stats to ActivityGraphDataEntry with 'parts' for coloring
   useEffect(() => {
     if (!graphRef.current) return;
-    // Compute min/max for scaling
-    let min = 0, max = 0;
+    
+    // Find max activity for scaling intensity
+    let maxActivity = 0;
     data.forEach(d => {
-      const delta = d.topups - d.removes;
-      if (delta > max) max = delta;
-      if (delta < min) min = delta;
+      const totalActivity = d.purchases + (d.topups > 0 ? 1 : 0) + (d.removes > 0 ? 1 : 0);
+      if (totalActivity > maxActivity) maxActivity = totalActivity;
     });
+    
     // Map to ActivityGraphData
     const graphData = {};
     data.forEach(d => {
       let parts = [];
       let title = '';
-      const delta = d.topups - d.removes;
-      if (delta > 0) {
-        // Shades of green, 4 levels
-        let lvl = Math.ceil((delta / (max || 1)) * 4);
-        parts.push(`green-${lvl}`);
-        title = `${d.date}: +${d.topups}€` + (d.removes ? `, -${d.removes}€` : '');
-      } else if (d.purchases > 0 && d.topups === 0 && d.removes === 0) {
-        // Only purchases: shades of red
-        let lvl = Math.min(4, Math.ceil(d.purchases / 2));
-        parts.push(`red-${lvl}`);
-        title = `${d.date}: ${d.purchases} purchases`;
-      } else if (delta < 0) {
-        // More removed than added: faded red
-        let lvl = Math.min(4, Math.ceil(Math.abs(delta) / (Math.abs(min) || 1) * 4));
-        parts.push(`red-${lvl}`);
-        title = `${d.date}: -${d.removes}€, +${d.topups}€`;
-      } else {
+      
+      // Skip days with no activity
+      if (d.topups === 0 && d.purchases === 0 && d.removes === 0) {
         parts.push('neutral');
         title = `${d.date}: No activity`;
+        graphData[d.date] = { title, parts };
+        return;
       }
+      
+      // Calculate activity intensity (1-4) for color saturation
+      const totalActivity = d.purchases + (d.topups > 0 ? 1 : 0) + (d.removes > 0 ? 1 : 0);
+      const intensity = Math.max(1, Math.min(4, Math.ceil((totalActivity / (maxActivity || 1)) * 4)));
+      
+      // Determine color based on activity type
+      if ((d.purchases > 0 || d.removes > 0) && d.topups === 0) {
+        // Only purchases/removes - red
+        parts.push(`red-${intensity}`);
+      } else if (d.topups > 0) {
+        // Any day with topups (with or without purchases) - green
+        parts.push(`green-${intensity}`);
+      }
+      
+      // Create detailed tooltip
+      let details = [];
+      
+      // Money in
+      if (d.topups > 0) {
+        details.push(`In: ${d.topups}€`);
+      }
+      
+      // Money out (from purchases and removes)
+      const totalOut = d.removes;
+      if (totalOut > 0) {
+        details.push(`Out: ${totalOut}€`);
+      }
+      
+      // Activity counts
+      const activityCount = [];
+      if (d.purchases > 0) {
+        activityCount.push(`${d.purchases} purchase${d.purchases > 1 ? 's' : ''}`);
+      }
+      if (d.topups > 0) {
+        activityCount.push(`${d.topups > 0 ? '1' : '0'} topup${d.topups > 1 ? 's' : ''}`);
+      }
+      if (d.removes > 0) {
+        activityCount.push(`${d.removes > 0 ? '1' : '0'} removal${d.removes > 1 ? 's' : ''}`);
+      }
+      
+      if (activityCount.length > 0) {
+        details.push(`Activities: ${activityCount.join(', ')}`);
+      }
+      
+      title = `${d.date}: ${details.join(' | ')}`;
       graphData[d.date] = { title, parts };
     });
     graphRef.current.data = graphData;

@@ -1,16 +1,21 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Fab from "@mui/material/Fab";
-import IconButton from "@mui/material/IconButton";
 import AddIcon from "@mui/icons-material/Add";
 import CircularProgress from "@mui/material/CircularProgress";
 import UserGrid from "./UserGrid";
 import TopBar from "./TopBar";
 import FullscreenButton from "./FullscreenButton";
-import api from "../services/api";
 
-export default function MainPage({ users, setUsers, setSelectedUser, creditLimits, onConfig, onStats, products, loading }) {
+export default function MainPage({
+  users,
+  setSelectedUser,
+  onConfig,
+  onStats,
+  loading,
+  onAddUser,
+}) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("lastActivity");
   const [sortDir, setSortDir] = useState("desc");
@@ -27,29 +32,26 @@ export default function MainPage({ users, setUsers, setSelectedUser, creditLimit
     }
     const aActivity = a.lastActivity || 0;
     const bActivity = b.lastActivity || 0;
-    return bActivity - aActivity;
+    return bActivity - aActivity; // Default sort: lastActivity desc
   });
 
   const handleAddUser = async () => {
-    const username = prompt("Enter new username:");
-    if (username && !users.some((u) => u.username === username)) {
-      try {
-        const newUser = {
-          username,
-          credit: 0,
-          lastActivity: Date.now(),
-          avatarUrl: `https://api.dicebear.com/7.x/bottts/png?seed=${encodeURIComponent(username)}`,
-          topUpSound: "/audio/top-up/ka-ching.mp3",
-          removeSound: "/audio/remove/ka-ching.mp3"
-        };
-        
-        const response = await api.user.create(newUser);
-        setUsers([...users, response.data]);
-      } catch (error) {
-        console.error('Error creating user:', error);
-        alert('Failed to create user. Please try again.');
-      }
+    const username = prompt("Enter new username:")?.trim();
+    if (!username) return;
+
+    if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+      alert("User already exists.");
+      return;
     }
+
+    await onAddUser({
+      username,
+      credit: 0,
+      lastActivity: Date.now(),
+      avatarUrl: `https://api.dicebear.com/7.x/bottts/png?seed=${encodeURIComponent(username)}`,
+      topUpSound: "/audio/top-up/ka-ching.mp3",
+      removeSound: "/audio/remove/ka-ching.mp3"
+    });
   };
 
   return (
@@ -69,13 +71,15 @@ export default function MainPage({ users, setUsers, setSelectedUser, creditLimit
         </Box>
       </Box>
       <FullscreenButton />
-      {loading ? (
+
+      {loading && sorted.length === 0 ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', my: 4 }}>
           <CircularProgress />
         </Box>
       ) : (
         <UserGrid users={sorted} setSelectedUser={setSelectedUser} />
       )}
+      
       <Fab
         color="primary"
         aria-label="add"
@@ -84,7 +88,7 @@ export default function MainPage({ users, setUsers, setSelectedUser, creditLimit
       >
         <AddIcon />
       </Fab>
-      {sorted.length === 0 && (
+      {!loading && sorted.length === 0 && (
         <Typography variant="h6" sx={{ mt: 6, color: "text.secondary", textAlign: "center" }}>
           No users found.
         </Typography>

@@ -38,10 +38,13 @@ const PORT = process.env.PORT || 5001;
 const HTTP_PORT = process.env.HTTP_PORT || 80;
 const HTTPS_ENABLED = process.env.HTTPS_ENABLED === 'true';
 const DOMAIN = process.env.DOMAIN || 'localhost';
+const corsOrigins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(',').map(origin => origin.trim()).filter(Boolean)
+  : true;
 
 // Middleware
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
+  origin: corsOrigins,
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   credentials: true,
   allowedHeaders: ['Content-Type', 'Authorization']

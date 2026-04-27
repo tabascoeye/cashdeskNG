@@ -7,6 +7,8 @@ import { ArrowLeft, Pencil, ShoppingCart } from 'lucide-react';
 import TextField from "@mui/material/TextField";
 import Divider from "@mui/material/Divider";
 import CircularProgress from "@mui/material/CircularProgress";
+import { styled } from '@mui/material/styles';
+import LinearProgress from '@mui/material/LinearProgress';
 import theme from "../theme";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -20,6 +22,19 @@ import api from "../services/api";
 
 const amounts = [0.5, 1, 2, 5, 10, 20];
 
+// Styled component for the timer progress bar
+const TimerProgress = styled(LinearProgress)(({ theme }) => ({
+  position: 'fixed',
+  top: 0,
+  left: 0,
+  right: 0,
+  height: '3px',
+  zIndex: theme.zIndex.appBar + 1,
+  '& .MuiLinearProgress-bar': {
+    transition: 'transform 0.1s linear',
+  },
+}));
+
 export default function UserPage({ user, setUsers, setSelectedUser, creditLimits, showToast, products = [], setProducts }) {
   const [editingFields, setEditingFields] = useState(false);
   const [editName, setEditName] = useState(user.username);
@@ -32,16 +47,44 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
   const inactivityTimerRef = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  const TIMEOUT_DURATION = 30000; // 30 seconds
+  const [timeLeft, setTimeLeft] = useState(TIMEOUT_DURATION);
+  const lastActivityTime = useRef(Date.now());
+  const animationFrameRef = useRef();
+
   // Reset inactivity timer whenever there's user activity
   const resetInactivityTimer = () => {
+    lastActivityTime.current = Date.now();
     if (inactivityTimerRef.current) {
       clearTimeout(inactivityTimerRef.current);
     }
     inactivityTimerRef.current = setTimeout(() => {
       // Navigate back to main page after 30 seconds of inactivity
       setSelectedUser(null);
-    }, 30000); // 30 seconds
+    }, TIMEOUT_DURATION);
   };
+
+  // Animation frame for smooth progress bar
+  const updateTimer = () => {
+    const elapsed = Date.now() - lastActivityTime.current;
+    const remaining = Math.max(0, TIMEOUT_DURATION - elapsed);
+    setTimeLeft(remaining);
+    // Always schedule next frame so that if the timer hits 0 and then resets,
+    // the progress bar resumes updating immediately on activity
+    animationFrameRef.current = requestAnimationFrame(updateTimer);
+  };
+
+  useEffect(() => {
+    // Start the animation
+    animationFrameRef.current = requestAnimationFrame(updateTimer);
+    
+    // Cleanup
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     resetInactivityTimer();
@@ -307,17 +350,22 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
   };
 
   return (
-    <Box sx={{ p: 2 }}>
-      <audio ref={audioRef} src={user.soundUrl || "/kaching.mp3"} preload="auto" />
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-        <IconButton onClick={() => setSelectedUser(null)} sx={{ mr: 1 }}>
-          <ArrowLeft size={24} />
-        </IconButton>
-        <Box sx={{ flex: 1 }} />
-        <IconButton onClick={() => setSettingsOpen(true)}>
-          <Settings />
-        </IconButton>
-      </Box>
+    <Box>
+      <TimerProgress 
+        variant="determinate" 
+        value={(timeLeft / TIMEOUT_DURATION) * 100} 
+      />
+      <Box sx={{ p: 2, pt: 3 }}>
+        <audio ref={audioRef} src={user.soundUrl || "/kaching.mp3"} preload="auto" />
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <IconButton onClick={() => setSelectedUser(null)} sx={{ mr: 1 }}>
+            <ArrowLeft size={24} />
+          </IconButton>
+          <Box sx={{ flex: 1 }} />
+          <IconButton onClick={() => setSettingsOpen(true)}>
+            <Settings />
+          </IconButton>
+        </Box>
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
         <Avatar
           src={user.avatarUrl}
@@ -534,7 +582,7 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
           </Button>
         ))}
       </Box>
-
+      </Box>
     </Box>
   );
 }

@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import Typography from "@mui/material/Typography";
 import MainPage from "./components/MainPage";
 import UserPage from "./components/UserPage";
 import ConfigPage from "./components/ConfigPage";
@@ -35,6 +38,83 @@ export default function App() {
   const [toast, setToast] = useState({ open: false, message: "", severity: "info" });
   const [loading, setLoading] = useState(true);
 
+  const showToast = useCallback((message, severity = "info") => {
+    setToast({ open: true, message, severity });
+  }, []);
+
+  // Fetch the complete SPA data model. UI speedups should not make this partial.
+  const fetchInitialData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const userResponse = await api.user.getAll();
+      setUsers(userResponse.data);
+
+      const productsResponse = await api.product.getAll();
+      setProducts(productsResponse.data);
+      
+      const transactionsResponse = await api.transaction.getAll();
+      setTransactions(transactionsResponse.data);
+      
+      const settingsResponse = await api.settings.get('credit_limits');
+      if (settingsResponse.data && settingsResponse.data.credit_limits) {
+        setCreditLimits(settingsResponse.data.credit_limits);
+      }
+    } catch (error) {
+      console.error('Error fetching initial data:', error);
+      showToast('Failed to load initial data from server', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    fetchInitialData();
+  }, [fetchInitialData]);
+
+  const handleAddUser = async (newUserPayload) => {
+    try {
+      const response = await api.user.create(newUserPayload);
+      setUsers((prevUsers) =>
+        [...prevUsers, response.data].sort((a, b) => a.username.localeCompare(b.username))
+      );
+      showToast('User created', 'success');
+    } catch (error) {
+      console.error('Error creating user:', error);
+      showToast('Failed to create user', 'error');
+    }
+  };
+
+
+  const applyRouteFromPath = useCallback((path) => {
+    if (path.startsWith('/user/')) {
+      const userId = parseInt(path.split('/').pop(), 10);
+      if (!Number.isNaN(userId)) {
+        setSelectedUser(userId);
+        setShowConfig(false);
+        setShowStats(false);
+        return;
+      }
+    }
+
+    if (path === '/stats') {
+      setShowStats(true);
+      setShowConfig(false);
+      setSelectedUser(null);
+      return;
+    }
+
+    if (path === '/config') {
+      setShowConfig(true);
+      setShowStats(false);
+      setSelectedUser(null);
+      return;
+    }
+
+    setShowConfig(false);
+    setShowStats(false);
+    setSelectedUser(null);
+  }, []);
+
   // Navigation helpers
   const goToUser = (userId) => {
     window.history.pushState({ page: "user", userId }, "", `/user/${userId}`);
@@ -61,95 +141,20 @@ export default function App() {
     setSelectedUser(null);
   };
 
-  // Fetch initial data from the API
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        // Fetch users
-        const usersResponse = await api.user.getAll();
-        setUsers(usersResponse.data);
-        
-        // Fetch products
-        const productsResponse = await api.product.getAll();
-        setProducts(productsResponse.data);
-        
-        // Fetch transactions
-        const transactionsResponse = await api.transaction.getAll();
-        setTransactions(transactionsResponse.data);
-        
-        // Fetch credit limits
-        const settingsResponse = await api.settings.get('credit_limits');
-        if (settingsResponse.data && settingsResponse.data.credit_limits) {
-          setCreditLimits(settingsResponse.data.credit_limits);
-        }
-      } catch (error) {
-        console.error('Error fetching initial data:', error);
-        showToast('Failed to load data from server', 'error');
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    fetchData();
-  }, []);
+
   
   // Listen for browser navigation
   useEffect(() => {
-    const onPopState = (event) => {
-      const { page, userId } = event.state || {};
-      if (page === "user") {
-        setSelectedUser(userId);
-        setShowConfig(false);
-        setShowStats(false);
-      } else if (page === "stats") {
-        setShowStats(true);
-        setShowConfig(false);
-        setSelectedUser(null);
-      } else if (page === "config") {
-        setShowConfig(true);
-        setShowStats(false);
-        setSelectedUser(null);
-      } else {
-        setShowConfig(false);
-        setShowStats(false);
-        setSelectedUser(null);
-      }
-    };
+    const onPopState = () => applyRouteFromPath(window.location.pathname);
     window.addEventListener('popstate', onPopState);
+    applyRouteFromPath(window.location.pathname);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [applyRouteFromPath]);
 
-  // Set initial state on load based on URL
-  useEffect(() => {
-    const path = window.location.pathname;
-    if (path.startsWith('/user/')) {
-      const userId = parseInt(path.replace('/user/', ''), 10);
-      setSelectedUser(userId);
-      setShowConfig(false);
-      setShowStats(false);
-      window.history.replaceState({ page: "user", userId }, "", path);
-    } else if (path === '/stats') {
-      setShowStats(true);
-      setShowConfig(false);
-      setSelectedUser(null);
-      window.history.replaceState({ page: "stats" }, "", path);
-    } else if (path === '/config') {
-      setShowConfig(true);
-      setShowStats(false);
-      setSelectedUser(null);
-      window.history.replaceState({ page: "config" }, "", path);
-    } else {
-      setShowConfig(false);
-      setShowStats(false);
-      setSelectedUser(null);
-      window.history.replaceState({ page: "main" }, "", "/");
-    }
-  }, []);
 
-  const showToast = (message, severity = "info") => {
-    setToast({ open: true, message, severity });
-  };
+  const selectedUserData = selectedUser
+    ? users.find((u) => u.id === selectedUser)
+    : null;
 
   return (
     <ThemeProvider theme={theme}>
@@ -169,27 +174,42 @@ export default function App() {
             transactions={transactions}
             onBack={goToMain}
           />
-        ) : selectedUser ? (
+        ) : selectedUser && selectedUserData ? (
           <UserPage
-            user={users.find((u) => u.id === selectedUser)}
+            user={selectedUserData}
             setUsers={setUsers}
             products={products}
-            setSelectedUser={goToUser}
+            setSelectedUser={(userId) => {
+              if (userId === null || typeof userId === 'undefined') {
+                goToMain();
+              } else {
+                goToUser(userId);
+              }
+            }}
             creditLimits={creditLimits}
             showToast={showToast}
             setProducts={setProducts}
             onBack={goToMain}
           />
+        ) : selectedUser && loading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+            <CircularProgress />
+          </Box>
+        ) : selectedUser ? (
+          <Box sx={{ p: 4, textAlign: 'center' }}>
+            <Typography variant="h6" sx={{ mb: 2 }}>
+              User not found.
+            </Typography>
+            <Button variant="contained" onClick={goToMain}>Back</Button>
+          </Box>
         ) : (
           <MainPage
             users={users}
-            setUsers={setUsers}
             setSelectedUser={goToUser}
-            creditLimits={creditLimits}
             onConfig={goToConfig}
             onStats={goToStats}
-            products={products}
             loading={loading}
+            onAddUser={handleAddUser}
           />
         )}
         <Toast open={toast.open} message={toast.message} severity={toast.severity} onClose={() => setToast({ ...toast, open: false })} />

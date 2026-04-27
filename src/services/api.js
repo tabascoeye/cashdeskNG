@@ -1,6 +1,32 @@
 import axios from 'axios';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
+const trimTrailingSlash = (value) => value.replace(/\/+$/, '');
+
+const getDefaultApiUrl = () => {
+  if (process.env.REACT_APP_API_URL) {
+    return trimTrailingSlash(process.env.REACT_APP_API_URL);
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    return '/api';
+  }
+
+  const apiHost = process.env.REACT_APP_API_HOST;
+  const apiPort = process.env.REACT_APP_API_PORT || '5001';
+  const apiProtocol = process.env.REACT_APP_API_PROTOCOL || 'http:';
+
+  if (apiHost) {
+    return `${apiProtocol}//${apiHost}:${apiPort}/api`;
+  }
+
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    return `${window.location.protocol}//${window.location.hostname}:${apiPort}/api`;
+  }
+
+  return `${apiProtocol}//localhost:${apiPort}/api`;
+};
+
+const API_URL = getDefaultApiUrl();
 
 const api = axios.create({
   baseURL: API_URL,

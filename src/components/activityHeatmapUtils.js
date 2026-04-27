@@ -39,11 +39,31 @@ export function formatActivityGraphData(transactions) {
   return dailyStats.map(day => {
     const creditAdded = day.topups;
     const creditSubtracted = day.purchases + day.removes;
-    const net = creditAdded - creditSubtracted;
+    const totalActivity = day.purchases + (day.topups > 0 ? 1 : 0) + (day.removes > 0 ? 1 : 0);
+    
+    // Determine the activity type
+    const hasTopups = day.topups > 0;
+    const hasPurchases = day.purchases > 0;
+    const hasRemoves = day.removes > 0;
+    
+    let activityType = 'none';
+    if (hasTopups && !hasPurchases && !hasRemoves) {
+      activityType = 'topup-only';
+    } else if ((hasPurchases || hasRemoves) && !hasTopups) {
+      activityType = 'purchase-only';
+    } else if (hasTopups && (hasPurchases || hasRemoves)) {
+      activityType = 'mixed';
+    }
     
     return {
       date: day.date,
-      value: Math.abs(net),
+      topups: day.topups,
+      purchases: day.purchases,
+      removes: day.removes,
+      creditAdded,
+      creditSubtracted,
+      activityType,
+      totalActivity
     };
   });
 }

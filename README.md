@@ -55,6 +55,32 @@ The back-end uses ExpressJS and SQLite3
 
    This will start both the backend server (on port 5001) and the frontend development server (on port 3000).
 
+### Development API Host
+
+By default the frontend talks to the same hostname it was opened from, but on backend port `5001`.
+
+Examples:
+
+```bash
+http://localhost:3000              -> http://localhost:5001/api
+http://emeril.labor.rzl.so:3000    -> http://emeril.labor.rzl.so:5001/api
+http://emeril.local:3000           -> http://emeril.local:5001/api
+```
+
+If the frontend should talk to a different backend while running the frontend by itself, set one of these before starting `npm start`:
+
+```bash
+REACT_APP_API_URL=http://libella.rzl.so:5001/api npm start
+```
+
+or:
+
+```bash
+REACT_APP_API_HOST=libella.rzl.so npm start
+```
+
+For production, the Express server serves the built frontend and the frontend uses same-origin `/api`.
+
 ### Alternative Start Options
 
 - Start only the backend server:
