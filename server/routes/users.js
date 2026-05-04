@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/userModel');
 const Transaction = require('../models/transactionModel');
-const Settings = require('../models/settingsModel');
 
 // Get all users
 router.get('/', async (req, res) => {
@@ -62,49 +61,24 @@ router.post('/:id/credit', async (req, res) => {
   try {
     const { creditDelta, type, productId } = req.body;
     const userId = parseInt(req.params.id);
+
+    if (!Number.isInteger(userId)) {
+      return res.status(400).json({ error: 'Invalid user id' });
+    }
     
     // Validate credit delta
     if (typeof creditDelta !== 'number') {
       return res.status(400).json({ error: 'Credit delta must be a number' });
     }
-    
-    // Get credit limits
-    const creditLimits = await Settings.get('credit_limits');
-    
-    // Get current user
-    const user = await User.getById(userId);
-    if (!user) {
-      return res.status(404).json({ error: 'User not found' });
+
+    if (type && !['purchase', 'topup', 'remove'].includes(type)) {
+      return res.status(400).json({ error: 'Invalid transaction type' });
     }
-    
-    // Check if the new credit would be within limits
-    const newCredit = user.credit + creditDelta;
-    if (newCredit < creditLimits.min || newCredit > creditLimits.max) {
-      return res.status(400).json({ error: 'Credit limit reached' });
-    }
-    
-    // Update user credit
-    const updatedUser = await User.updateCredit(userId, creditDelta);
-    
-    // Create transaction record
-    const transactionId = `txn_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-    const transaction = {
-      transactionId,
-      timestamp: new Date().toISOString(),
-      userid: userId,
-      productId: productId || null,
-      creditDelta,
-      type: type || (creditDelta > 0 ? 'topup' : 'remove')
-    };
-    
-    await Transaction.create(transaction);
-    
-    res.json({
-      user: updatedUser,
-      transaction
-    });
+
+    const result = await User.applyCreditChange(userId, { creditDelta, type, productId });
+    res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(err.statusCode || 500).json({ error: err.message });
   }
 });
 
