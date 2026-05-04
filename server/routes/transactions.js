@@ -38,14 +38,4 @@ router.get('/date-range', async (req, res) => {
   }
 });
 
-// Create a new transaction
-router.post('/', async (req, res) => {
-  try {
-    const newTransaction = await Transaction.create(req.body);
-    res.status(201).json(newTransaction);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
 module.exports = router;
