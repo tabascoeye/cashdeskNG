@@ -178,6 +178,7 @@ export default function App() {
           <UserPage
             user={selectedUserData}
             setUsers={setUsers}
+            setTransactions={setTransactions}
             products={products}
             setSelectedUser={(userId) => {
               if (userId === null || typeof userId === 'undefined') {

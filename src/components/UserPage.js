@@ -35,7 +35,7 @@ const TimerProgress = styled(LinearProgress)(({ theme }) => ({
   },
 }));
 
-export default function UserPage({ user, setUsers, setSelectedUser, creditLimits, showToast, products = [], setProducts }) {
+export default function UserPage({ user, setUsers, setTransactions, setSelectedUser, creditLimits, showToast, products = [], setProducts }) {
   const [editingFields, setEditingFields] = useState(false);
   const [editName, setEditName] = useState(user.username);
   const [editAvatar, setEditAvatar] = useState(user.avatarUrl || "");
@@ -255,6 +255,10 @@ export default function UserPage({ user, setUsers, setSelectedUser, creditLimits
           u.id === user.id ? { ...u, ...response.data.user } : u
         )
       );
+
+      if (response.data.transaction) {
+        setTransactions((transactions) => [response.data.transaction, ...transactions]);
+      }
       
       if (action) showToast(action, "success");
       
