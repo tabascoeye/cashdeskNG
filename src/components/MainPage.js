@@ -20,9 +20,18 @@ export default function MainPage({
   const [sort, setSort] = useState("lastActivity");
   const [sortDir, setSortDir] = useState("desc");
 
-  const filtered = users.filter((u) =>
-    u && u.username ? u.username.toLowerCase().includes(search.toLowerCase()) : false
-  );
+  const searchTerm = search.trim().toLowerCase();
+  const filtered = users.filter((u) => {
+    if (!u) return false;
+    if (!searchTerm) return true;
+
+    const usernameMatches = u.username
+      ? u.username.toLowerCase().includes(searchTerm)
+      : false;
+    const idMatches = String(u.id).includes(searchTerm);
+
+    return usernameMatches || idMatches;
+  });
   const sorted = [...filtered].sort((a, b) => {
     if (sort === "name") {
       if (!a.username) return 1;

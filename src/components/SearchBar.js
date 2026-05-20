@@ -9,7 +9,7 @@ export default function SearchBar({ value, setValue }) {
     <TextField
       variant="outlined"
       size="small"
-      placeholder="Search users..."
+      placeholder="Search users or ID..."
       value={value}
       onChange={(e) => setValue(e.target.value)}
       sx={{ flex: 1, bgcolor: theme.surface, borderRadius: 2 }}
