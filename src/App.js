@@ -80,7 +80,7 @@ export default function App() {
       showToast('User created', 'success');
     } catch (error) {
       console.error('Error creating user:', error);
-      showToast('Failed to create user', 'error');
+      showToast(error.response?.data?.error || 'Failed to create user', 'error');
     }
   };
 
@@ -179,6 +179,7 @@ export default function App() {
             user={selectedUserData}
             setUsers={setUsers}
             setTransactions={setTransactions}
+            transactions={transactions}
             products={products}
             setSelectedUser={(userId) => {
               if (userId === null || typeof userId === 'undefined') {

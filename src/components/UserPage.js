@@ -1,9 +1,9 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
-import { ArrowLeft, Pencil, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, ShoppingCart } from 'lucide-react';
 import TextField from "@mui/material/TextField";
 import Divider from "@mui/material/Divider";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -21,6 +21,37 @@ import { TOP_UP_SOUNDS, REMOVE_SOUNDS, ERROR_SOUNDS } from "../sounds";
 import api from "../services/api";
 
 const amounts = [0.5, 1, 2, 5, 10, 20];
+const lastTransactionCount = 5;
+
+const formatMoney = (value) => {
+  const amount = Number(value || 0);
+  const sign = amount > 0 ? "+" : "";
+  return `${sign}${amount.toFixed(2).replace(".", ",")}€`;
+};
+
+const formatTransactionDate = (timestamp) => {
+  if (!timestamp) return "";
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return new Intl.DateTimeFormat("de-DE", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+};
+
+const getTransactionLabel = (transaction, productById) => {
+  const product = productById.get(Number(transaction.productId));
+  if (product?.name) return product.name;
+
+  if (transaction.type === "topup") return "Top-up";
+  if (transaction.type === "remove") return "Manual removal";
+  if (transaction.type === "purchase") return "Purchase";
+  return transaction.type || "Transaction";
+};
 
 // Styled component for the timer progress bar
 const TimerProgress = styled(LinearProgress)(({ theme }) => ({
@@ -35,7 +66,7 @@ const TimerProgress = styled(LinearProgress)(({ theme }) => ({
   },
 }));
 
-export default function UserPage({ user, setUsers, setTransactions, setSelectedUser, creditLimits, showToast, products = [], setProducts }) {
+export default function UserPage({ user, setUsers, setTransactions, transactions = [], setSelectedUser, creditLimits, showToast, products = [], setProducts }) {
   const [editingFields, setEditingFields] = useState(false);
   const [editName, setEditName] = useState(user.username);
   const [editAvatar, setEditAvatar] = useState(user.avatarUrl || "");
@@ -51,6 +82,18 @@ export default function UserPage({ user, setUsers, setTransactions, setSelectedU
   const [timeLeft, setTimeLeft] = useState(TIMEOUT_DURATION);
   const lastActivityTime = useRef(Date.now());
   const animationFrameRef = useRef();
+  const productById = useMemo(
+    () => new Map(products.map((product) => [Number(product.id), product])),
+    [products]
+  );
+  const recentTransactions = useMemo(
+    () =>
+      transactions
+        .filter((transaction) => Number(transaction.userid) === Number(user.id))
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, lastTransactionCount),
+    [transactions, user.id]
+  );
 
   // Reset inactivity timer whenever there's user activity
   const resetInactivityTimer = () => {
@@ -286,15 +329,17 @@ export default function UserPage({ user, setUsers, setTransactions, setSelectedU
     if (editName && editName !== user.username) {
       try {
         const response = await api.user.update(user.id, { username: editName });
+        const updatedUsername = response.data.username || editName.trim();
         setUsers((users) =>
           users.map((u) =>
-            u.id === user.id ? { ...u, username: editName } : u
+            u.id === user.id ? { ...u, username: updatedUsername } : u
           )
         );
+        setEditName(updatedUsername);
         showToast("Username updated", "info");
       } catch (error) {
         console.error('Error updating username:', error);
-        showToast("Failed to update username", "error");
+        showToast(error.response?.data?.error || "Failed to update username", "error");
       }
     }
   };
@@ -353,6 +398,56 @@ export default function UserPage({ user, setUsers, setTransactions, setSelectedU
     }
   };
 
+  const renderLastTransactions = (compact = false) => (
+    <Box
+      sx={{
+        width: compact ? 284 : "100%",
+        maxWidth: "100%",
+        px: compact ? 1 : 0,
+        py: compact ? 0 : 1,
+        overflow: "hidden",
+      }}
+    >
+      <Typography
+        sx={{
+          color: "#fff",
+          fontWeight: 700,
+          fontSize: compact ? 14 : 18,
+          lineHeight: 1.25,
+          mb: compact ? 1.5 : 1.5,
+        }}
+      >
+        Last Transactions
+      </Typography>
+      {recentTransactions.length === 0 ? (
+        <Typography sx={{ color: "rgba(255,255,255,0.72)", fontSize: compact ? 14 : 16 }}>
+          No transactions yet.
+        </Typography>
+      ) : (
+        recentTransactions.map((transaction) => (
+          <Box key={transaction.transactionId} sx={{ mb: compact ? 1.4 : 1.75 }}>
+            <Typography
+              sx={{
+                color: Number(transaction.creditDelta) < 0 ? "#ff1f1f" : theme.userCreditPositive,
+                fontSize: compact ? 18 : 22,
+                lineHeight: 1.1,
+                wordBreak: "break-word",
+              }}
+            >
+              {formatMoney(transaction.creditDelta)}
+              <Box component="span" sx={{ color: "#fff", ml: 0.75 }}>
+                ({getTransactionLabel(transaction, productById)})
+              </Box>
+            </Typography>
+            <Typography sx={{ color: "rgba(255,255,255,0.72)", fontSize: compact ? 15 : 17, lineHeight: 1.2 }}>
+              {formatTransactionDate(transaction.timestamp)}
+            </Typography>
+          </Box>
+        ))
+      )}
+    </Box>
+  );
+
   return (
     <Box>
       <TimerProgress 
@@ -361,36 +456,51 @@ export default function UserPage({ user, setUsers, setTransactions, setSelectedU
       />
       <Box sx={{ p: 2, pt: 3 }}>
         <audio ref={audioRef} src={user.soundUrl || "/kaching.mp3"} preload="auto" />
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <IconButton onClick={() => setSelectedUser(null)} sx={{ mr: 1 }}>
-            <ArrowLeft size={24} />
-          </IconButton>
-          <Box sx={{ flex: 1 }} />
-          <IconButton onClick={() => setSettingsOpen(true)}>
-            <Settings />
-          </IconButton>
-        </Box>
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
-        <Avatar
-          src={user.avatarUrl}
-          alt={user.username}
-          sx={{ width: 80, height: 80, border: '3px solid', borderColor: 'primary.main', mb: 2 }}
-        />
-        <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main', textAlign: 'center' }}>
-          {user.username}
-        </Typography>
-        <Typography
-          variant="h3"
+        <Box
           sx={{
-            color: user.credit < 0 ? theme.userCreditNegative : theme.userCreditPositive,
-            fontWeight: 800,
-            mt: 1,
-            textAlign: 'center',
+            position: "relative",
+            minHeight: { xs: "auto", lg: 350 },
+            mb: 2.5,
+            pt: { xs: 5, lg: 7 },
           }}
         >
-          {user.credit.toFixed(2)} €
-        </Typography>
-      </Box>
+          <IconButton onClick={() => setSelectedUser(null)} sx={{ position: "absolute", top: 0, left: 0 }}>
+            <ArrowLeft size={24} />
+          </IconButton>
+          <IconButton onClick={() => setSettingsOpen(true)} sx={{ position: "absolute", top: 0, right: 0 }}>
+            <Settings />
+          </IconButton>
+          <Box sx={{ display: { xs: "none", lg: "block" }, position: "absolute", top: 0, left: 96 }}>
+            {renderLastTransactions(true)}
+          </Box>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mx: "auto" }}>
+            <Avatar
+              src={user.avatarUrl}
+              alt={user.username}
+              sx={{ width: 80, height: 80, border: '3px solid', borderColor: 'primary.main', mb: 2 }}
+            />
+            <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main', textAlign: 'center' }}>
+              {user.username}
+            </Typography>
+            <Typography variant="body2" sx={{ color: theme.textMuted, mt: 0.5, textAlign: 'center' }}>
+              ID {user.id}
+            </Typography>
+            <Typography
+              variant="h3"
+              sx={{
+                color: user.credit < 0 ? theme.userCreditNegative : theme.userCreditPositive,
+                fontWeight: 800,
+                mt: 1,
+                textAlign: 'center',
+              }}
+            >
+              {user.credit.toFixed(2)} €
+            </Typography>
+          </Box>
+          <Box sx={{ display: { xs: "block", lg: "none" }, mt: 3 }}>
+            {renderLastTransactions(false)}
+          </Box>
+        </Box>
       <Dialog open={settingsOpen} onClose={() => setSettingsOpen(false)}>
         <DialogTitle>User Settings</DialogTitle>
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 350 }}>

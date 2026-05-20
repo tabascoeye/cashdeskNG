@@ -25,6 +25,28 @@ function dbRun(sql, params = []) {
   });
 }
 
+async function assertUsernameAvailable(username, currentUserId = null) {
+  const trimmedUsername = typeof username === 'string' ? username.trim() : '';
+  if (!trimmedUsername) {
+    const error = new Error('Username is required');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const existingUser = await dbGet(
+    'SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND (? IS NULL OR id != ?)',
+    [trimmedUsername, currentUserId, currentUserId]
+  );
+
+  if (existingUser) {
+    const error = new Error('Username already exists');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  return trimmedUsername;
+}
+
 const User = {
   // Get all users
   getAll: () => {
@@ -53,57 +75,46 @@ const User = {
   },
 
   // Create a new user
-  create: (user) => {
-    return new Promise((resolve, reject) => {
-      const { username, credit, avatarUrl, topUpSound, removeSound } = user;
-      const lastActivity = Date.now();
-      
-      db.run(
-        'INSERT INTO users (username, credit, lastActivity, avatarUrl, topUpSound, removeSound) VALUES (?, ?, ?, ?, ?, ?)',
-        [username, credit || 0, lastActivity, avatarUrl, topUpSound, removeSound],
-        function(err) {
-          if (err) {
-            reject(err);
-          } else {
-            resolve({ id: this.lastID, ...user, lastActivity });
-          }
-        }
-      );
-    });
+  create: async (user) => {
+    const { credit, avatarUrl, topUpSound, removeSound } = user;
+    const username = await assertUsernameAvailable(user.username);
+    const lastActivity = Date.now();
+    const result = await dbRun(
+      'INSERT INTO users (username, credit, lastActivity, avatarUrl, topUpSound, removeSound) VALUES (?, ?, ?, ?, ?, ?)',
+      [username, credit || 0, lastActivity, avatarUrl, topUpSound, removeSound]
+    );
+
+    return { id: result.lastID, ...user, username, lastActivity };
   },
 
   // Update a user
-  update: (id, updates) => {
-    return new Promise((resolve, reject) => {
-      // Create SET part of the query dynamically based on provided updates
-      const fields = Object.keys(updates)
-        .filter(key => key !== 'id') // Don't update the ID
-        .map(key => `${key} = ?`);
-      
-      // If no fields to update, resolve with the original ID
-      if (fields.length === 0) {
-        resolve({ id });
-        return;
-      }
+  update: async (id, updates) => {
+    const normalizedUpdates = { ...updates };
+    if (Object.prototype.hasOwnProperty.call(normalizedUpdates, 'username')) {
+      normalizedUpdates.username = await assertUsernameAvailable(normalizedUpdates.username, id);
+    }
 
-      // Get values for the query
-      const values = Object.keys(updates)
-        .filter(key => key !== 'id')
-        .map(key => updates[key]);
-      
-      // Add ID for the WHERE clause
-      values.push(id);
+    // Create SET part of the query dynamically based on provided updates
+    const fields = Object.keys(normalizedUpdates)
+      .filter(key => key !== 'id') // Don't update the ID
+      .map(key => `${key} = ?`);
+    
+    // If no fields to update, resolve with the original ID
+    if (fields.length === 0) {
+      return { id };
+    }
 
-      const query = `UPDATE users SET ${fields.join(', ')} WHERE id = ?`;
-      
-      db.run(query, values, function(err) {
-        if (err) {
-          reject(err);
-        } else {
-          resolve({ id, ...updates });
-        }
-      });
-    });
+    // Get values for the query
+    const values = Object.keys(normalizedUpdates)
+      .filter(key => key !== 'id')
+      .map(key => normalizedUpdates[key]);
+    
+    // Add ID for the WHERE clause
+    values.push(id);
+
+    const query = `UPDATE users SET ${fields.join(', ')} WHERE id = ?`;
+    await dbRun(query, values);
+    return { id, ...normalizedUpdates };
   },
 
   // Atomically update user credit and write the matching ledger transaction.

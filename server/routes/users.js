@@ -32,7 +32,7 @@ router.post('/', async (req, res) => {
     const newUser = await User.create(req.body);
     res.status(201).json(newUser);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(err.statusCode || 400).json({ error: err.message });
   }
 });
 
@@ -42,7 +42,7 @@ router.put('/:id', async (req, res) => {
     const updatedUser = await User.update(req.params.id, req.body);
     res.json(updatedUser);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(err.statusCode || 400).json({ error: err.message });
   }
 });
 
